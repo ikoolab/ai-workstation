@@ -1,0 +1,12 @@
+{
+  "name": "ai-workstation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop workspace for AI agents",
+  "main": "server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test ban-quyen.test.js cac-phan-moi.test.js markdown.test.js quyen-tep.test.js sua-gio.test.js qa/server.test.cjs qa/tasks.test.cjs qa/contract.test.cjs"
+  }
+}

@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><script src="/khoa.js"></script>
+<meta name="viewport" content="width=device-width">
+<title>AI Workstation</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-columns:290px minmax(0,1fr);background:var(--nen);color:var(--chu);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:var(--chu)}
+button,select{border:1px solid var(--vien);border-radius:8px;background:var(--the);padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--chinh)}
+button:disabled{opacity:.4;cursor:default}
+input,textarea{background:var(--the);border:1px solid var(--vien);border-radius:8px;padding:6px 10px;outline:none}
+input:focus,textarea:focus{border-color:var(--chinh)}
+::placeholder{color:var(--mo);opacity:1}
+.pri{background:var(--chinh);border-color:var(--chinh);color:var(--on)}
+/* ---- thanh trái ---- */
+#bar{background:var(--tab);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--vien)}
+#bar .dau{display:flex;gap:8px;align-items:center;padding:12px 12px 6px}
+#bar .dau b{flex:1;font-size:15px}
+#bar .tim{display:flex;gap:6px;padding:4px 12px 8px}
+#bar .tim input{flex:1;min-width:0}
+#ds{flex:1;overflow-y:auto;padding:0 8px 8px}
+.nh{margin:10px 6px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mo);font-weight:600}
+.lb{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.lb:hover{background:var(--nen)}
+.lb.on{background:var(--the);border-color:var(--vien)}
+.lb .ten{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .ph{grid-column:2/4;color:var(--mo);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-3px}
+.lb .bd{font-size:12px;padding:0 6px;border-radius:99px;background:var(--hoi-nen);border:1px solid var(--hoi-vien)}
+.lb .moi{width:8px;height:8px;border-radius:50%;background:var(--chinh)}
+#psw{border-top:1px solid var(--vien);padding:6px 8px;max-height:34vh;overflow-y:auto}
+#psw summary{cursor:pointer;padding:4px;color:var(--mo);font-weight:600}
+.pw{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 4px;font-size:13px}
+.pw .ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pw button{padding:1px 8px;font-size:12px}
+#chan{padding:8px 12px;border-top:1px solid var(--vien);display:flex;gap:6px}
+#chan button{flex:1;font-size:13px}
+/* ---- khung chính ---- */
+#main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#trong{display:grid;place-items:center;color:var(--mo);flex:1}
+#mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--the);border-bottom:1px solid var(--vien)}
+#mh .ten{font-size:16px;font-weight:700;border:1px solid transparent;background:none;min-width:80px;width:auto;max-width:44ch}
+#mh .ten:hover,#mh .ten:focus{border-color:var(--vien);background:var(--the)}
+#tt{padding:3px 12px;border-radius:99px;background:var(--nen);font-size:13px;white-space:nowrap}
+.fd{display:flex;gap:6px;align-items:center;flex:1;min-width:220px;color:var(--mo);font-size:13px}
+.fd input{flex:1;min-width:0}
+.fd input.sai{border-color:var(--loi)}
+label.tu{display:flex;gap:6px;align-items:center;color:var(--mo);font-size:13px;white-space:nowrap}
+#canh:empty,body:has(#trong:not([hidden])) #canh{display:none}
+#canh>div{padding:8px 14px;border-bottom:1px solid var(--hoi-vien);background:var(--hoi-nen);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#cot{flex:1;display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr);gap:12px;padding:12px;min-height:0}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:12px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.the h2{margin:0;padding:10px 14px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mo);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+/* chat */
+#chat{flex:1;overflow-y:auto;padding:4px 14px 12px;display:flex;flex-direction:column;gap:9px}
+.m{max-width:94%;padding:9px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sep{align-self:flex-end;background:var(--chinh);color:var(--on)}
+.em{align-self:flex-start;background:var(--nen)}
+.cu{opacity:.7}
+.ghi{align-self:center;color:var(--mo);font-size:12px;text-align:center}
+.hang{align-self:flex-end;border:1px dashed var(--chinh);color:var(--mo)}
+.loi{color:var(--loi);background:var(--loi-nen)}
+.hoi{align-self:stretch;border:1px solid var(--hoi-vien);background:var(--hoi-nen);border-radius:12px;padding:10px 13px}
+.hoi pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px Consolas,monospace;margin:6px 0 10px}
+.hoi button{margin-right:8px}
+.bao{align-self:stretch;border:1px solid var(--chinh);border-radius:12px;padding:10px 13px}
+.bao>b{display:block;margin-bottom:4px}.bao>.m{max-width:100%;margin:0;padding:0;border:0;background:none}
+.tdm{color:var(--mo);text-align:center;margin:auto;padding:16px}
+form{border-top:1px solid var(--vien);padding:10px}
+#cho{display:flex;gap:6px;flex-wrap:wrap}
+#cho img{height:52px;border-radius:6px;margin-bottom:8px}
+.hg{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;height:62px}
+.kep{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--vien);border-radius:8px;cursor:pointer;font-size:18px}
+/* khung công việc */
+#man{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+#vs{flex:1;min-height:0}
+#man>.the:not(#vs){flex:0 0 auto}
+#st{padding:12px 16px}
+#st .to{font-size:18px;font-weight:700}
+#st .nho{color:var(--mo);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#buoc:empty{display:none}
+#buoc{padding:6px 14px 10px;display:flex;flex-wrap:wrap;gap:6px 14px}
+#buoc span.d{font-weight:700}
+#vw{padding:0 12px 10px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+#kh{flex:1;min-height:120px;display:grid;place-items:center;background:var(--nen);border-radius:8px;overflow:hidden}
+#kh img,#kh video{max-width:100%;max-height:100%;object-fit:contain}
+#kh audio{width:90%}
+#kh .tdm{padding:0}
+#th{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+#th>*{flex:0 0 auto}
+#th img,#th .vd{height:62px;width:62px;object-fit:cover;border-radius:6px;border:2px solid transparent;cursor:pointer;background:var(--nen)}
+#th .on{border-color:var(--chinh)}
+#th .vd{display:grid;place-items:center;font-size:22px}
+#th a{display:flex;align-items:center;padding:0 10px;height:62px;border:1px solid var(--vien);border-radius:6px;color:var(--chu);text-decoration:none;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qt{max-height:150px;overflow-y:auto;padding:0 14px 10px;font-size:13px}
+#qt div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:2px 0;color:var(--mo)}
+#qt div:first-child{color:var(--chu)}
+#qt .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#thongbao{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:5}
+#thongbao div{background:var(--the);border:1px solid var(--chinh);border-radius:10px;padding:10px 14px;max-width:340px;cursor:pointer}
+#to{position:fixed;inset:0;background:#000c;display:none;place-items:center;cursor:zoom-out;z-index:9}
+#to img{max-width:96vw;max-height:96vh}
+@media(max-width:1100px){body{grid-template-columns:230px minmax(0,1fr)}#cot{grid-template-columns:1fr;grid-auto-rows:auto;overflow-y:auto}#cot>.the:first-child{height:78vh}#man{min-height:115vh}#vs{min-height:360px}}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}#bar{max-height:40vh}}
+
+button,select{background:var(--btn)}
+button:hover:not(:disabled),select:hover{border-color:var(--chinh)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c-nghi);justify-self:center}
+.dot.s-lam{background:var(--c-lam)}.dot.s-cho,.dot.s-ngat{background:var(--c-cho)}.dot.s-xong{background:var(--c-xong)}.dot.s-loi{background:var(--c-loi)}
+#tt{font-weight:600;color:#06080c;background:var(--c-nghi)}
+#tt.s-lam{background:var(--c-lam)}#tt.s-cho,#tt.s-ngat{background:var(--c-cho)}#tt.s-xong{background:var(--c-xong)}#tt.s-loi{background:var(--c-loi)}
+.lb .bd{background:var(--c-cho);color:#0b0d12;border:0;font-weight:700}
+.lb .moi{background:var(--c-xong)}
+.nh{color:var(--chinh)}
+.the h2{color:var(--chinh)}
+.sep{background:var(--chinh);color:var(--on)}
+.em{background:transparent;border-left:2px solid var(--vien);border-radius:0;padding:2px 0 2px 12px;max-width:100%}
+.bao{border-color:var(--c-xong);border-left-width:4px}
+.bao>b{color:var(--c-xong)}
+.hoi{border-left:4px solid var(--c-cho)}
+.tg{align-self:flex-start;max-width:96%;color:var(--mo);font-size:12.5px}
+.tg summary{cursor:pointer;padding:2px 10px;border:1px solid var(--vien);border-radius:99px;display:inline-block;background:var(--the)}
+.tg div{padding:2px 0 0 12px;overflow-wrap:anywhere}
+#tbk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#tbk button{padding:4px 10px;font-size:13px}
+#tbk .tl.on,#tbk .pri{background:var(--chinh);color:var(--on);border-color:var(--chinh);font-weight:600}
+#tbk .sp{flex:1}
+#wb{display:flex;gap:6px}#wb input{flex:1;min-width:0}
+#wa:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
+#wa select{flex:1 1 130px;min-width:0}#wa button{flex:1 0 auto;font-size:12px;padding:5px 8px;white-space:nowrap}
+#waTt{flex-basis:100%;font-size:12.5px;color:var(--c-cho)}
+#kh canvas{max-width:100%;max-height:100%;cursor:crosshair;touch-action:none;border-radius:4px}
+#kh iframe{align-self:stretch;justify-self:stretch;width:100%;height:100%;border:0;background:#fff}
+#gc{max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.gcr{display:grid;grid-template-columns:26px minmax(0,1fr) 30px;gap:8px;align-items:center}
+.gcr b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ff3b3b;color:#fff;font-size:12px}
+.gcr button{padding:2px 0}
+#hm{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;z-index:60}
+#hm .hop{width:min(640px,94vw);max-height:92vh;overflow-y:auto;background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+#hm h3{margin:0;font-size:16px}#hm label{font-size:12px;color:var(--mo);display:flex;flex-direction:column;gap:4px}
+#hm .hm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#hm .dh{max-height:34vh;overflow-y:auto}
+#hm textarea{min-height:70px;resize:vertical}
+.dh{display:flex;flex-direction:column;gap:6px;border:1px solid var(--vien);border-radius:8px;padding:10px;background:var(--nen)}
+.dh .tong{font-weight:600}.dh .ly{font-size:12.5px;color:var(--mo)}
+.dv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:13px;align-items:center}
+.dv small{color:var(--mo)}
+.ck{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--btn);border:1px solid var(--vien)}
+.ck.cx{background:#173a2e;border-color:#2c7a5a}.ck.cl{background:#2b2748;border-color:#5a52a8}.ck.cq{background:#4a2b1a;border-color:#a8622f}
+#hm .nut{display:flex;gap:8px;justify-content:flex-end}
+.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--vien)}.tb .ly{width:100%}
+#kl{display:flex;flex-direction:column;gap:2px;max-height:56vh;overflow-y:auto}
+.kd{padding:6px 4px;border-bottom:1px solid var(--vien);font-size:13px}.kd b{color:var(--chinh)}.kd small{display:block;color:var(--mo)}
+.kt{display:flex;gap:6px;flex-wrap:wrap}.kt button.on{background:var(--chinh);color:var(--on);border-color:var(--chinh);font-weight:600}
+</style>
+<link rel="stylesheet" href="/theme.css">
+
+<aside id="bar">
+  <div class="dau"><b></b><button id="kinh" type="button" title="Find project" aria-label="Find project" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5"/></svg></button><button id="am" type="button"></button><button id="phim" title="Shortcuts" aria-label="Shortcuts">?</button><button id="moi" title="New project" aria-label="New project" class="pri">+</button>
+    </div>
+  <div class="tim" hidden><input id="tim" placeholder="Find project…" aria-label="Find project"></div>
+  <div id="tabDs" role="tablist" aria-label="Filter projects"><button type="button" role="tab" data-t="chay">Running <i></i></button><button type="button" role="tab" data-t="td" title="Finished, waiting for your review">Review <i></i></button><button type="button" role="tab" data-t="nghi">Idle <i></i></button></div>
+  <div id="ds"></div>
+  <details id="psw"><summary>In PowerShell <span id="npw"></span></summary><div id="pwl"></div></details>
+  <div id="chan"><button id="tasks">Tasks</button><button id="machine">System</button><button id="more">More</button><div id="extra" popover><button id="tuy">Customize</button><button id="tamHet" disabled>Pause all</button><button id="kp" style="flex:1 0 100%;grid-column:1/-1">Restore projects</button><button id="ls" style="flex:1 0 100%;grid-column:1/-1">Project history</button><button id="kho">Capability library</button><button id="cn">ChatGPT bridge</button><button id="bt">Notify when done</button></div></div><div id="usage"></div>
+</aside>
+
+<main id="main">
+  <div id="trong">Pick a project on the left, or press + to start a new one.</div>
+  <header id="mh" hidden>
+    <input class="ten" id="ten" aria-label="Project name"><button id="suaTen" type="button" title="Rename project" aria-label="Rename project">✎</button><span id="tt"></span><span id="group"></span><span id="eta"></span><span id="ram"></span><div id="settings" popover><strong>Project settings</strong>
+    <label class="fd">Folder<input id="folder" spellcheck="false"></label>
+    <select id="model" aria-label="Engine"><option value="sonnet">Claude Sonnet</option></select><button id="doi" title="Project agent team">Team</button>
+    <select id="mode" aria-label="Approval mode"><option value="hoi">Ask every time</option><option value="sua">Auto-approve file edits</option><option value="tu">Auto-approve everything</option></select>
+    <label class="tu" title="After a restart, resume this task if it was unfinished"><input type="checkbox" id="tut">Resume after restart</label>
+    <button id="dung" disabled>Stop</button><div id="panels"></div></div><button id="tam" hidden></button><button id="tdXong" class="pri" hidden></button><button id="an" title="Close the project and move it to History">Close project</button><button id="gear" aria-label="Project settings" popovertarget="settings">⋯</button>
+  </header>
+  <div id="canh"></div>
+  <div id="cot" hidden>
+    <section class="the" id="trochuyen"><div id="handle">Chat<button id="mini">Minimize</button></div><div id="team"></div><button id="jump" hidden></button><div id="congcu">
+        <input type="search" id="timChat" placeholder="Search in chat" aria-label="Search in chat" title="Ctrl+F">
+        <span id="soTim"></span><button id="truoc" title="Previous (Shift+Enter)">↑</button><button id="sau" title="Next (Enter)">↓</button>
+        <button id="coNho" title="Smaller text" aria-label="Smaller text">A−</button><button id="coTo" title="Larger text" aria-label="Larger text">A+</button><button id="moc">Milestones</button><button id="batMan" title="Show or hide right panel (Ctrl+B)">Hide panel</button>
+      </div>
+      <div id="vungChat"><div id="chat"></div><button id="moiNhat" hidden>↓ Latest</button></div>
+      <div id="st"></div><div id="hang"></div><form id="f"><div id="cho"></div><div class="hg">
+        <label class="kep" tabindex="0" role="button" aria-label="Attach file" title="Attach file"><input type="file" id="kem" multiple hidden></label>
+        <textarea id="o" placeholder="Give me a task… Enter to send, Shift+Enter for a new line, Ctrl+V to paste an image"></textarea>
+        <select id="kieu" aria-label="Working style" title="Working style for this project"><option value="can">Ask when needed</option><option value="tudong">Run to the end, don’t ask</option><option value="hoiky">Ask everything first</option></select><select id="due" aria-label="Deadline"><option value="">Deadline · None</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="today">Today 18:00</option><option value="custom">Pick date and time</option></select><input id="when" type="datetime-local" aria-label="Due date and time" hidden><div class="nutgui"><button type="button" id="ngay" hidden>Stop &amp; send now</button><button class="pri" id="gui" style="height:40px">Send</button></div></div></form></section>
+    <div id="chia" title="Drag to resize · Double-click to reset"></div>
+    <div id="man">
+      
+      <section class="the" id="tdp"><h2>Progress <span id="dem"></span></h2><div id="buoc"></div></section>
+      <section class="the" id="vs"><h2>Deliverables <span id="tenf"></span><button id="folderOpen" title="Open folder" aria-label="Open folder">Open folder</button><button id="full" title="Full screen">Full screen</button></h2><div id="vw"><div id="tbk"></div><div id="wa" hidden><select id="waApp" aria-label="Webapp"></select><select id="waMt" aria-label="Environment"></select><button type="button" id="waTai">Reload</button><button type="button" id="waRieng">Open separately</button><button type="button" id="waLuu" title="Save the address below as a webapp environment of this project">Save address</button><button type="button" id="waXoa">Delete</button><div id="waTt" role="status" hidden></div></div><div id="wb" hidden><input id="wu" placeholder="localhost:3000 / .html file" title="Web address (e.g. localhost:3000) or path to an .html file" spellcheck="false"><button id="wm">View</button><button id="wc" class="pri">Capture &amp; annotate</button><button id="wx">✕</button></div><div id="kh"></div><div id="gc" hidden></div><div id="th"></div><div id="actions"><button id="approve">Approve</button><button id="mark">Mark up for changes</button><button id="deliver" title="Open folder and copy path">Send to client</button></div></div></section>
+      <div id="recent"></div><div id="split"></div><section class="the" id="process"><h2>Work log</h2><div id="qt"></div></section>
+    </div>
+  </div>
+<footer><span id="hanmuc" title="Claude limits and CPU"></span><span id="muc" hidden></span><span id="counts"></span><span id="total"></span></footer></main>
+<div id="thongbao"></div>
+<div id="to"><img alt=""></div>
+
+<script>
+﻿// Chỉ ghép thẻ cố định sau khi thoát toàn bộ nội dung.
+function markdown(text) {
+  const dong = String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\r\n?/g,'\n').split('\n');
+  const inDam = s => s.replace(/\*\*([^*]+)\*\*|(?<![\p{L}\p{M}\p{N}_])__([^_]+)__(?![\p{L}\p{M}\p{N}_])|\*([^*]+)\*|(?<![\p{L}\p{M}\p{N}_])_([^_]+)_(?![\p{L}\p{M}\p{N}_])/gu,
+    (_,dam,d,nghieng,n) => dam||d ? '<strong>'+(dam||d)+'</strong>' : '<em>'+(nghieng||n)+'</em>');
+  const nhan = s => inDam(s);
+  function trong(s) {
+    // cất mã và đường dẫn ra chỗ riêng, để in đậm bọc được cả đoạn có mã
+    const kho=[], cat=x=>'\u0000'+(kho.push(x)-1)+'\u0000';
+    s=s.replace(/\[([^\]\n]+)\]\(([a-z]:[\\/][^)\n]+)\)/gi,(_,ten,f)=>cat('<a href="#" class="tep" data-f="'+f+'" title="'+f+'">'+ten+'</a>'));
+    let kq='', dau=0;
+    for(const m of s.matchAll(/`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s()]+)\)|(?:[a-z]:[\\/]|\\\\)[^\s*]+|[\w.-]*\*\.[\w*.-]+|__[\w]+__\.\w+/gi)){
+      const [all,ma,ten,url]=m;
+      kq+=s.slice(dau,m.index);dau=m.index+all.length;
+      kq+=cat(dinhDang(all,ma,ten,url));
+    }
+    return nhan(kq+s.slice(dau)).replace(/\u0000(\d+)\u0000/g,(_,i)=>kho[+i]);
+    function dinhDang(all,ma,ten,url){
+      if(ma) return '<code>'+ma+'</code>';
+      if(url) {
+        try { new URL(url); } catch { return all; }
+        return '<a href="'+url+'" target="_blank" rel="noopener">'+ten+'</a>';
+      }
+      return all;
+    }
+  }
+  const cot = s => s.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+  const hang = (a,k) => '<tr>'+a.map(x=>'<'+k+'>'+trong(x)+'</'+k+'>').join('')+'</tr>';
+  const list = /^(\s*)([-*+]|\d+[.)])\s+(.+)/;
+  let html='', i=0;
+  while(i<dong.length) {
+    const s=dong[i++], h=/^(#{1,6})\s+(.+)/.exec(s), l=list.exec(s);
+    if(/^\s*```/.test(s)) {
+      const a=[];
+      while(i<dong.length&&!/^\s*```\s*$/.test(dong[i])) a.push(dong[i++]);
+      i++;
+      html+='<div class="ma"><button type="button">Copy</button><pre><code>'+a.join('\n')+'</code></pre></div>';
+    } else if(h) {
+      const k='h'+h[1].length;
+      html+='<'+k+'>'+trong(h[2])+'</'+k+'>';
+    } else if(s.includes('|')&&dong[i]?.includes('|')&&cot(dong[i]).every(x=>/^:?-{3,}:?$/.test(x))) {
+      i++;
+      html+='<div class="bang"><table><thead>'+hang(cot(s),'th')+'</thead><tbody>';
+      while(i<dong.length&&dong[i].includes('|')&&!/^\s*```/.test(dong[i])) html+=hang(cot(dong[i++]),'td');
+      html+='</tbody></table></div>';
+    } else if(l) {
+      const cap=[];
+      const dongCap=()=>{html+='</li></'+cap.pop().k+'>'};
+      let m=l;
+      while(m){
+        const le=m[1].replace(/\t/g,'    ').length, so=parseInt(m[2],10), k=Number.isNaN(so)?'ul':'ol';
+        while(cap.length && (cap.at(-1).le>le || (cap.at(-1).le===le && cap.at(-1).k!==k)))dongCap();
+        if(cap.at(-1)?.le===le){
+          html+='</li><li'+(k==='ol'&&so!==cap.at(-1).so+1?' value="'+so+'"':'')+'>';
+          cap.at(-1).so=so;
+        }else{
+          cap.push({le,k,so});
+          html+='<'+k+(k==='ol'?' start="'+so+'"':'')+'><li>';
+        }
+        html+=trong(m[3]);
+        let j=i;while(j<dong.length&&!dong[j].trim())j++;
+        m=list.exec(dong[j]||'');if(m)i=j+1;
+      }
+      while(cap.length)dongCap();
+    } else html+=s?'<div>'+trong(s)+'</div>':'<div class="cach"></div>';
+  }
+  return html;
+}
+</script>
+<script src="/nhanh-ui.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// hộp xin phép: tách từng mục, tô màu tên mục, xuống dòng thật; không đọc được JSON thì giữ nguyên
+function veQuyen(t){const p=el('pre');let o;try{o=JSON.parse(t)}catch{}
+  if(!o||typeof o!=='object'||Array.isArray(o)||!Object.keys(o).length){p.textContent=t;return p}
+  for(const [k,v] of Object.entries(o))p.append(el('span','qk',k+':'),el('span','qv',typeof v==='string'?v:JSON.stringify(v,null,2)));
+  return p}
+const choSep=x=>x.state=='cho'||x.live?.tt==='cho';
+let machine={},team=[],jumpTask='',replyId='',layout=JSON.parse(localStorage.layout||'{}');
+const count=x=>(x.alerts||[]).length+(choSep(x)&&!x.alerts?.some(a=>a.req)?1:0);
+const NHOM_VIEC=['Media','Design & Print','Web & App','Marketing & Channels','Game','System & Tools','Other'];
+const group=x=>x.nhom||(/video|mv\b|nhạc|music|trailer|phim/i.test(x.ten)?'Media':/menu|flyer|banner|lịch|logo|profile/i.test(x.ten)?'Design & Print':/web|app\b/i.test(x.ten)?'Web & App':/tiktok|fanpage|kênh|marketing/i.test(x.ten)?'Marketing & Channels':/game/i.test(x.ten)?'Game':'Other');
+const status=x=>{
+ if(choSep(x))return ['cho','Waiting for you'];
+ if(x.alerts?.some(a=>['error','late'].includes(a.kind)))return ['loi','Error'];
+ if(x.alerts?.some(a=>a.kind==='stuck'))return ['cho','Stuck'];
+ if(count(x))return ['cho','Needs you'];
+ if(dangChay(x))return ['xong','Running'];
+ return ['loi',({tam:'Stopped · paused',xong:'Stopped · done',loi:'Error',ngat:'Stopped · interrupted'})[x.state]||'Stopped']
+}
+const MODE={hoi:'Ask every time',sua:'Auto-approve file edits',tu:'Auto-approve everything'};
+let ds=[], cur=localStorage.cur||'', es=null, prev=null, busy=false,  seen=JSON.parse(localStorage.seen||'{}');
+let sigBar='', sigCanh='', dangGui=false, xn=false, fl=[], chon=-1, chonLuc=0, tl=[], pw=[];
+const phut=s=>{s=Math.max(0,Math.round(s));return s<60?s+' sec':s<3600?Math.floor(s/60)+' min '+(s%60?s%60+' sec':''):Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'};
+const truoc=ms=>{const m=Math.round((Date.now()-ms)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' h ago':Math.floor(m/1440)+' days ago'};
+const P=()=>ds.find(x=>x.id==cur);
+const api=(p,b)=>fetch(p,{method:'POST',body:JSON.stringify(b||{})});
+const q=()=>'?id='+cur;
+
+/* ---------- thanh trái ---------- */
+const dangLam=x=>x.state==='lam'||x.state==='cho';
+const dangChay=x=>x.state==='lam'||x.live?.tt==='chay';
+const tenTam=x=>x.state==='tam'?'Resume':dangLam(x)?'Pause':'';
+async function tamTiep(x,capNhat=true){
+  const tiep=x.state==='tam';
+  try{
+    const k=await api((tiep?'/api/tiep':'/api/tam')+'?id='+encodeURIComponent(x.id));
+    if(!k.ok)throw 0;
+  }catch{toast('Could not '+(tiep?'resume':'pause')+' “'+x.ten+'”')}
+  if(capNhat)await quet();
+}
+$('#tamHet').onclick=()=>{
+  const cac=ds.filter(dangLam);if(!cac.length||$('#hm'))return;
+  const f=el('div'),nut=el('div','nut'),huy=el('button','','Cancel'),ok=el('button','pri','Pause all');
+  nut.append(huy,ok);f.append(el('p','','Pause '+cac.length+' projects running in the app? Sessions and queued messages are kept.'),nut);
+  const dong=hopThoai('Pause all',f);huy.onclick=dong;
+  ok.onclick=async()=>{dong();await Promise.all(cac.map(x=>tamTiep(x,false)));await quet()};
+  huy.focus();
+};
+function moiXong(x){return x.state=='xong'&&x.bao&&x.bao.ts>(seen[x.id]||0)}
+let trung=new Set(),henTim=0;
+$('#tim').addEventListener('input',()=>{clearTimeout(henTim);trung=new Set();const q=$('#tim').value.trim();if(q.length<2)return;henTim=setTimeout(async()=>{try{const a=await(await fetch('/api/tim?q='+encodeURIComponent(q))).json();if($('#tim').value.trim()!==q)return;trung=new Set(a);sigBar='';veBar()}catch{}},250)});
+/* thanh tiêu đề nhóm: màu + icon theo chuyên ngành */
+const NHOM_KIEU={
+ 'Needs you':['#ff828c','M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0'],
+ 'Pinned':['#ffd17b','M12 17v5M5 17h14v-1.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.8a2 2 0 0 1-1.1 1.7l-1.8.9A2 2 0 0 0 5 15.2z'],
+ 'Media':['#c4a1ff','M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 11l-.9-3a2 2 0 0 1 1.3-2.5l13.5-4a2 2 0 0 1 2.5 1.3l.6 2zM6.2 5.3l3.1 3.9M12.4 3.4l3.1 4'],
+ 'Design & Print':['#ee8cf0','M12 19l7-7 3 3-7 7zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18zM2 2l7.6 7.6M13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0'],
+ 'Web & App':['#6fb6ff','M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10'],
+ 'Marketing & Channels':['#ffa766','M3 11l18-6v14L3 13zM11.6 16.8a3 3 0 1 1-5.8-1.6'],
+ 'Game':['#7fe08a','M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.4A4 4 0 0 0 17.3 5z'],
+ 'System & Tools':['#57d9cb','M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-7 7a2.1 2.1 0 0 1-3-3l7-7a6 6 0 0 1 8-8z'],
+ 'Other':['#a5b2b8','M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z']
+};
+function dauNhom(ten,so){
+  const [mau,d]=NHOM_KIEU[ten]||NHOM_KIEU['Other'], e=el('div','nh');
+  e.style.setProperty('--mau',mau);
+  e.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+  e.append(el('span','nten',ten),el('b','nso',String(so)));
+  return e;
+}
+const laChay=x=>x.state==='lam'||x.state==='cho'||x.live?.tt==='chay'||x.live?.tt==='cho';
+// mỗi dự án thuộc đúng một tab
+// đang hỏi ý kiến / lỗi / bị ngắt thì chưa xong: ở lại Đang chạy, nhóm Cần Sếp trên cùng. Thẩm định chỉ nhận việc đã xong
+const tabCua=x=>laChay(x)||!x.luuTru&&(count(x)>0||x.state==='ngat')?'chay':x.choTD&&!x.cha?'td':'nghi'; // nhánh làm xong thì về nghỉ, clip đã được duyệt rồi
+// việc đang làm ghi bằng lời Sếp giao, không hiện lệnh máy
+function viecGiao(y){const l=(y.tasks||[]).filter(t=>t.title&&!t.title.startsWith('[')).sort((a,b)=>b.created-a.created);return (l.find(t=>t.status!=='done')||l[0])?.title||''}
+function veBar(){
+  const sig=JSON.stringify([ds.map(x=>[x.id,x.state,x.live?.tt,x.viec,x.hang,x.mode,x.luuTru,x.choTD,x.last,x.nhom,x.alerts,x.tasks,machine.ts,moiXong(x),x.ten,x.cha,x.cho,x.lich]),cur,$('#tim').value,trung.size,Math.floor(Date.now()/60000)]);
+  if(sig===sigBar)return; sigBar=sig;$('#tamHet').disabled=!ds.some(dangLam);
+  const kw=$('#tim').value.trim().toLowerCase(), h=$('#ds'), cuon=h.scrollTop; h.textContent='';
+  const boDauT=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  // một dự án một nhãn: nhánh không có dòng riêng, trạng thái của nhánh dồn lên nhãn dự án chính
+  const nha=x=>[x,...nhanhCon(x.id)],canNha=x=>nha(x).reduce((n,y)=>n+count(y),0);
+  const tabNha=x=>nha(x).some(y=>tabCua(y)==='chay')?'chay':tabCua(x);
+  const hien=x=>!x.cha&&(!x.luuTru||canNha(x)>0||nha(x).some(laChay)), tab=['nghi','td'].includes(localStorage.tabDs)?localStorage.tabDs:'chay';
+  // đang tìm thì tìm cả hai tab
+  const ok=x=>hien(x)&&(kw?[x,...nhanhCon(x.id)].some(y=>boDauT(y.ten).includes(boDauT(kw))||trung.has(y.id)):tabNha(x)===tab);
+  for(const b of $('#tabDs').children){const l=ds.filter(x=>hien(x)&&tabNha(x)===b.dataset.t),can=l.filter(canNha).length;
+    b.setAttribute('aria-selected',!kw&&b.dataset.t===tab);const i=b.lastElementChild;i.textContent=l.length;b.classList.toggle('can',can>0);b.title=can?can+' projects need you':''}
+  const nhom=[['Needs you',x=>canNha(x)>0||nha(x).some(y=>y.state==='ngat')],['Pinned',x=>tuy.ghim.includes(x.id)],...[...new Set([...NHOM_VIEC.slice(0,-1),...ds.map(group).filter(n=>n!=='Other'),'Other'])].map(n=>[n,x=>group(x)===n])];
+  const da=new Set();
+  for(const [ten,fn] of nhom){
+    const l=ds.filter(x=>ok(x)&&!da.has(x.id)&&fn(x)).sort((a,b)=>tuy.sap==="Name"?a.ten.localeCompare(b.ten,"vi"):b.last-a.last);
+    if(!l.length)continue; h.append(dauNhom(ten,l.length));
+    for(const x of l){da.add(x.id);
+      const y=count(x)||laChay(x)||x.state==='ngat'?x:nha(x).find(n=>dangChay(n)&&!count(n))||x,so=count(x),canh=nha(x).slice(1).filter(n=>count(n)||n.state==='ngat');
+      const r=el('div','lb'+(x.id==cur||ds.find(y=>y.id==cur)?.cha==x.id?' on':''));r.setAttribute('aria-current',r.classList.contains('on')); r.dataset.id=x.id;r.onclick=e=>e.detail===2?doiTen(x.id):chonDA(x.id);r.oncontextmenu=e=>{e.preventDefault();menuDA(x.id,e.clientX,e.clientY)};r.title=x.ten+' · Right-click for actions';
+      const chay=laChay(y);
+      r.classList.add(chay?'chay':so||canh.length||y.state==='ngat'?'cho':'tat');
+      const [mau,nhan]=status(y);
+      r.style.setProperty('--nhan','var(--c-'+mau+')');
+      r.append(el('span','dot'),el('div','ten',x.ten));
+      const e=el('div'); if(so){e.className='bell';e.innerHTML=icon('bell');e.append(String(so))}else if(nha(x).some(moiXong))e.append(el('span','moi')); else if(x.mode=='tu')e.append(el('span','bd','Auto-approve')); r.append(e);
+      const ph=el('div','ph');ph.append(el('strong','',nhan),el('span','',(choSep(y)?(y.live?.tt==='cho'?'PowerShell · Waiting for reply':'Waiting for permission'):y.state=='tam'?'Pause'+(y.hang?' · '+y.hang+' requests':''):y.live?.tt==='chay'?'PowerShell':y.state=='lam'?(y.viec||'Working…')+'':y.state=='ngat'?'Interrupted, click to continue':(y.last?truoc(y.last):'no tasks yet'))));r.append(ph);
+      if(r.classList.contains('tat')){const s=ph.lastChild;s.textContent=s.textContent.replace(' min ago','p').replace(' h ago','g').replace(' days ago','ng').replace('Interrupted, click to continue','Interrupted').replace(/^(\d+) queued messages left$/,'waiting $1');if(x.mode==='tu')r.title+=' · Auto-approve';r.title=x.ten+' · '+nhan+(x.last?' · '+truoc(x.last):'')+' · Right-click for actions'}
+      const info=metrics(y);if(info){r.append(el('div','metrics'+(info.includes('GPU')?' gpu':''),info));if(!r.classList.contains('tat'))r.title=x.ten+' · '+info+' · Right-click for actions'}
+      const d=eta(y);if(d)r.append(d);
+      const td=tienDoViec(y);if(td)r.append(td);
+      if(y!==x)r.title='Running in branch: '+y.ten+String.fromCharCode(10)+r.title;
+      nhanhNhan(r,x);
+      if(!r.classList.contains('on'))for(const n of canh){const b=el('button','lb-nhanh');b.type='button';b.title='Separate branch notifications '+n.ten+' · click to open';b.append(el('span','','⑂ '+n.ten),el('small','',count(n)?status(n)[1]:'Interrupted'));if(count(n)){const c=el('em');c.innerHTML=icon('bell');c.append(String(count(n)));b.append(c)}b.onclick=e=>{e.stopPropagation();chonDA(n.id)};b.ondblclick=e=>e.stopPropagation();r.append(b)}
+      r.tabIndex=0;r.onkeydown=e=>{if(e.key==='Enter'&&e.target===r)r.click()};h.append(r);
+    }
+  }
+  if(!h.children.length)h.append(el('div','tdm',kw?'Project not found':tab==='chay'?'No running projects':tab==='td'?'No projects waiting for review':'No idle projects'));
+  const soCu=ds.filter(x=>x.luuTru&&!x.cha).length;$('#ls').textContent='Project history'+(soCu?' ('+soCu+')':'');
+  h.scrollTop=cuon;
+  const c=ds.reduce((n,x)=>n+count(x),0);favicon(c);
+  document.title=(c?'('+c+') ':'')+'AI Workstation';
+}
+function vePw(){
+  const l=pw.filter(x=>!x.daNhap); $('#npw').textContent='('+l.length+' not moved yet)';
+  const h=$('#pwl'); h.textContent='';
+  if(l.length){const b=el('button','pri','Move all '+l.length+' sessions into the app');b.style.cssText='width:100%;margin:4px 0 6px';
+    b.onclick=async()=>{b.disabled=true;b.textContent='Moving…';const r=await (await api('/api/nhap',{tatca:true})).json();toast('Moved '+r.nhap+' sessions into the app');await quet();await quetPw()};h.append(b)}
+  for(const x of l){
+    const r=el('div','pw');r.append(el('div','',x.tt=='chay'?'▶':x.tt=='cho'?'?':'·'),el('div','ten',x.ten));
+    const b=el('button','','Move');b.onclick=async()=>{b.disabled=true;await api('/api/nhap',{sids:[x.sid]});await quet();await quetPw()};r.append(b);h.append(r)}
+  if(!l.length)h.append(el('div','tdm','All PowerShell sessions are already in the app'));
+}
+
+/* ---------- chọn dự án ---------- */
+function chonDA(id){
+  if(document.body.classList.contains('full')&&layout.hideRight)toggleFull();
+  if(cur){nhapTam(cur).text=$('#o').value;nhapTam(cur).reply=replyId}
+  cur=id;team=[];replyId=nhapTam(id).reply||'';$('#o').placeholder='Give me a task…';$('#team').replaceChildren();$('#due').value=nhapTam(id).due||'';$('#when').value=nhapTam(id).when||'';$('#due').onchange();
+  fetch('/api/doi?id='+id).then(r=>r.json()).then(d=>{if(id===cur){team=d.vai||[];drawTeam()}}).catch(()=>{});
+  cur=id;$('#o').value=nhapTam(id).text;veTep();localStorage.cur=id;seen[id]=Date.now();localStorage.seen=JSON.stringify(seen);
+  fl=[];chon=-1;tl=[];busy=false;sigBar='';sigCanh='';ann=null;webOn=false;webUrl='';lastXem='';tg=null;$('#wb').hidden=true;$('#wa').hidden=true;$('#gc').hidden=true;waNap(id,true);
+  $('#trong').hidden=true;$('#mh').hidden=false;$('#cot').hidden=false;
+  if(es)es.close();
+  xn=false;xoaMain();
+  es=new EventSource('/api/events'+q());
+  let sanSang=false,viTriCu=null;
+  timChat.value='';timChat.oninput();
+  es.addEventListener('reset',()=>{if(cur!==id)return;viTriCu=sanSang&&!oDay()?chat.scrollTop:null;sanSang=false;xoaMain()});
+  es.addEventListener('ready',()=>{if(cur!==id)return;sanSang=true;drawAlerts();if(jumpTask)goTurn(jumpTask);else if(viTriCu==null)xuong();else chat.scrollTop=viTriCu;timLai();capNhatCuon()});
+  es.onmessage=ev=>{
+    if(cur!==id)return;
+    const e=JSON.parse(ev.data);
+    if(e.k==='workers'){const x=P();if(x){x.workers=e.workers;drawTeam()}return}
+    su(e,!sanSang);
+    if(sanSang&&['state','hoi','da','loi','bao'].includes(e.k))quet();
+  };
+  fetch('/api/cauhinh'+q()).then(r=>r.json()).then(c=>{if(cur!=id)return;$('#folder').value=c.folder;$('#model').value=c.model;$('#mode').value=c.mode;$('#kieu').value=c.kieu||'can';$('#tut').checked=c.tuTiep;$('#ten').title=$('#ten').value=c.ten});
+  veBar();veTrangThai();veNhanh();$('#o').focus({preventScroll:true});
+}
+function xoaMain(){ngay=traLoi="";batDauCu=cuoiCu=null;tg=null;hienMan(false);fl=[];chon=-1;tl=[];$('#chat').innerHTML='';$('#buoc').textContent='';$('#dem').textContent='';$('#tdp').hidden=false;$('#th').textContent='';veKhung();$('#qt').textContent=''}
+
+/* ---------- sự kiện của dự án ---------- */
+const chat=$('#chat'), timChat=$('#timChat');
+const tuy={kieu:'Command line',co:18,font:'Normal',tool:'Show',mat:'Normal',sap:'Latest',ghim:[],tyLe:49};
+try{Object.assign(tuy,JSON.parse(localStorage.tuyChat||'{}'))}catch{}
+if(!localStorage.coLon){tuy.co=Math.max(18,+tuy.co||18);localStorage.coLon='1';localStorage.tuyChat=JSON.stringify(tuy)}
+function apTuy(){
+  document.body.classList.toggle('gon',tuy.mat==='Compact');
+  chat.classList.toggle('lenh',tuy.kieu==='Command line');
+  chat.classList.toggle('anTool',tuy.tool==='Hide');
+  chat.style.fontSize=tuy.co+'px';$('#o').style.fontSize=tuy.co+'px';
+  chat.style.fontFamily=tuy.font==='Monospace'?'Consolas, monospace':'';
+  $('#cot').style.setProperty('--rong',tuy.tyLe+'%');
+  sigBar='';veBar();capNhatCuon();
+}
+function luuTuy(){localStorage.tuyChat=JSON.stringify(tuy);apTuy()}
+function doiCo(n){const ds=[13,14,15,16,17,18,20,22,24],i=ds.findIndex(v=>v>=+tuy.co);tuy.co=ds[Math.max(0,Math.min(ds.length-1,(i<0?ds.length-1:i)+n))];luuTuy()}
+$('#coNho').onclick=()=>doiCo(-1);$('#coTo').onclick=()=>doiCo(1);
+function ghim(id){
+  tuy.ghim=tuy.ghim.includes(id)?tuy.ghim.filter(x=>x!==id):[...tuy.ghim,id];
+  luuTuy();
+}
+$('#tuy').onclick=()=>{
+  const f=el('div','hm2');
+  for(const [key,ten,ds] of [['kieu','Chat style',['Command line','Bubbles']],['co','Text size',[13,14,15,16,17,18,20,22,24]],['font','Font',['Normal','Monospace']],['tool','Tool steps',['Show','Hide']],['mat','Left bar',['Normal','Compact']],['sap','Sort within group',['Latest','Name']]]){
+    const l=el('label','',ten),s=el('select');
+    for(const v of ds)s.add(new Option(v,v));
+    s.value=tuy[key];s.onchange=()=>{tuy[key]=s.value;luuTuy();timLai()};
+    l.append(s);f.append(l);
+  }
+  const b=el('button'),d=el('button','pri','Close');
+  const nhan=()=>b.textContent=tuy.ghim.includes(cur)?'Unpin this project':'Pin this project';
+  nhan();b.disabled=!P();b.onclick=()=>{ghim(cur);nhan()};
+  f.append(b,d);d.onclick=hopThoai('Customize',f);f.querySelector('select').focus();
+};
+const chia=$('#chia'), man=$('#man');
+function hienMan(hien){
+  man.hidden=chia.hidden=!hien;
+  $('#cot').classList.toggle('rong',!hien);
+  $('#batMan').textContent=hien?'Hide panel':'Show panel';
+}
+$('#batMan').onclick=()=>{if(document.body.classList.contains('full'))toggleFull();hienMan(man.hidden);layout.hideRight=man.hidden;saveLayout()};
+chia.onpointerdown=e=>{if(e.button===0)chia.setPointerCapture(e.pointerId)};
+chia.onpointermove=e=>{
+  if(!chia.hasPointerCapture(e.pointerId))return;
+  const r=$('#cot').getBoundingClientRect();
+  tuy.tyLe=Math.max(25,Math.min(75,100*(e.clientX-r.left-18)/(r.width-24)));
+  $('#cot').style.setProperty('--rong',tuy.tyLe+'%');
+};
+chia.onlostpointercapture=luuTuy;
+chia.ondblclick=()=>{tuy.tyLe=49;luuTuy()};
+function oDay(){return chat.scrollHeight-chat.scrollTop-chat.clientHeight<4}
+function capNhatCuon(){$('#moiNhat').hidden=oDay()}
+function xuong(){chat.scrollTop=chat.scrollHeight;capNhatCuon()}
+chat.onscroll=capNhatCuon;$('#moiNhat').onclick=xuong;
+new ResizeObserver(capNhatCuon).observe(chat);
+const dongHo=ts=>ts==null?'—':new Date(ts).toTimeString().slice(0,8);
+let ngay='',traLoi='',ketQua=[],viTri=-1,batDauCu=null,cuoiCu=null;
+function nhay(node){
+  node.scrollIntoView({block:'center',inline:'nearest'});
+  chat.querySelector('.dich')?.classList.remove('dich');node.classList.add('dich');
+}
+$('#moc').onclick=()=>{
+  const f=el('div','moc'),d=el('button','','Close'),dong=hopThoai('Task milestones',f);
+  for(const m of chat.querySelectorAll('.sep')){
+    const b=el('button','',m.dataset.moc);
+    b.onclick=()=>{dong();nhay(m)};f.append(b);
+  }
+  if(!f.children.length)f.append(el('div','','No tasks sent yet.'));
+  d.onclick=dong;f.append(d);
+};
+function timLai(){
+  const q=timChat.value.trim().toLowerCase();
+  ketQua=[];viTri=-1;
+  if(q){
+    const w=document.createTreeWalker(chat,NodeFilter.SHOW_TEXT);
+    while(w.nextNode()){
+      const n=w.currentNode,s=n.data.toLowerCase();
+      if(n.parentElement.closest('summary,button,.anTool .tg'))continue;
+      for(let i=s.indexOf(q);i>=0;i=s.indexOf(q,i+q.length)){
+        const r=new Range();r.setStart(n,i);r.setEnd(n,i+q.length);ketQua.push(r);
+      }
+    }
+  }
+  if(window.Highlight){const h=new Highlight();for(const r of ketQua)h.add(r);CSS.highlights.set('tim',h)}
+  $('#soTim').textContent=q?ketQua.length:'';
+  $('#truoc').disabled=$('#sau').disabled=!ketQua.length;
+}
+function toi(k){
+  if(!ketQua.length)return;
+  viTri=viTri<0?(k<0?ketQua.length-1:0):(viTri+k+ketQua.length)%ketQua.length;
+  const r=ketQua[viTri],n=r.startContainer.parentElement,g=n.closest('details');
+  if(g)g.open=true;
+  nhay(n);chat.scrollTop+=r.getBoundingClientRect().top-chat.getBoundingClientRect().top-chat.clientHeight/2;
+  if(window.Highlight){const h=new Highlight(r);h.priority=1;CSS.highlights.set('chon',h)}
+  $('#soTim').textContent=(viTri+1)+'/'+ketQua.length;
+}
+timChat.oninput=()=>{chat.querySelector('.dich')?.classList.remove('dich');CSS.highlights?.delete('chon');timLai();toi(1)};
+timChat.onkeydown=e=>{if(e.key==='Enter')toi(e.shiftKey?-1:1);if(e.key==='Escape'){timChat.value='';timChat.oninput();timChat.blur()}};
+$('#truoc').onclick=()=>toi(-1);$('#sau').onclick=()=>toi(1);
+function tin(e,t){
+  const sep=e.k==='sep',m=them('m '+e.k+(e.h?' cu':''),'');
+  const h=el('div','tacgia',dongHo(e.ts));
+  h.append(el('b','',sep?'❯ You':'● Agent'));if(e.phu){m.classList.add('phu');h.append(el('i','nhanPhu','Parallel'))}m.append(h);
+  const nd=el('div','noidung');
+  if(sep){
+    if(e.task)m.dataset.task=e.task;nd.textContent=t;m.dataset.moc=(e.ts?new Date(e.ts).toLocaleDateString('en-GB')+' ':'')+dongHo(e.ts)+'  '+t.trim().split('\n')[0];
+  }else{nd.innerHTML=markdown(t);if(!e.phu)traLoi=t}
+  m.append(nd);
+}
+function su(e,napLai=false){
+  const day=!napLai&&oDay(),cuoi=chat.lastElementChild;
+  if(e.k==='sep'||e.k==='ghi'){
+    if(batDauCu!=null&&cuoiCu!=null&&cuoiCu>=batDauCu)them('ghi','From request to last reply · '+phut((cuoiCu-batDauCu)/1000));
+    batDauCu=e.h&&e.k==='sep'?e.ts:null;cuoiCu=null;
+  }
+  if(e.h&&e.k==='em')cuoiCu=e.ts;
+  if(e.ts&&['sep','em','tool','hoi','bao','loi','ghi'].includes(e.k)){
+    const d=new Date(e.ts),ten=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]+' '+d.toLocaleDateString('en-GB');
+    if(ngay!==ten){ngay=ten;them('ngay','── '+ten+' ──')}
+  }
+  xuLyTin(e);
+  if(napLai)return;
+  if(day)xuong();else capNhatCuon();
+  if(timChat.value&&(cuoi!==chat.lastElementChild||e.k==='tool')){
+    const i=viTri;timLai();
+    if(i>=0&&i<ketQua.length){viTri=i;$('#soTim').textContent=(i+1)+'/'+ketQua.length}
+  }
+}
+
+function them(c,t){const e=el('div',c,t);chat.append(e);return e}
+function tienDo(line){
+  const b=line.split('|').map(x=>x.trim()).filter(Boolean), h=$('#buoc'); h.textContent=''; $('#tdp').hidden=false;
+  for(const x of b){const s=el('span','',x.replace(/^(✅|🔄|⬜)\s*/u,''));if(x.startsWith('✅'))s.className='green';if(x.startsWith('🔄'))s.className='d';s.title=s.textContent;h.append(s)}
+  $('#dem').textContent=b.filter(x=>x.startsWith('✅')).length+'/'+b.length;
+}
+function loai(f){return /\.(png|jpe?g|webp|gif)$/i.test(f)?'anh':/\.(mp4|webm|mov)$/i.test(f)?'vd':/\.(mp3|wav|m4a)$/i.test(f)?'am':/\.pdf$/i.test(f)?'pdf':'file'}
+function xuLyTin(e){
+  if(e.k==='go'){chat.querySelector('.m.sep.phu[data-task="'+e.task+'"]')?.remove()}
+  else if(e.k==='sep'){if(!e.phu)traLoi='';tin(e,e.t);if(!e.h&&!e.phu){$('#buoc').textContent='';$('#tdp').hidden=false;$('#dem').textContent=''}}
+  else if(e.k=='em'){const t=e.t.replace(/^.*\[\[TIEN-DO\]\](.*)$/gm,(_,l)=>(e.phu||tienDo(l),'')).trim();if(t)tin(e,t)}
+  else if(e.k=='ghi')them('ghi',e.t);
+  else if(e.k=='loi'&&!P()?.alerts?.some(a=>a.text===e.t))them('m loi',e.t);
+  else if(e.k=='tool'){toolChat(e);tl.push({ts:e.ts,t:e.t});if(tl.length>80)tl.shift();veQT()}
+  else if(e.k=='state'){busy=e.t=='lam'||e.t=='cho';if(!busy)document.querySelectorAll('.hoi button').forEach(b=>b.disabled=true)}
+  else if(e.k=='bao'){
+    const b=them('bao',''),t=(e.t||'').trim();
+    b.append(el('b','','Done in '+phut(e.giay)+' · '+(e.nfile||0)+' new file'));
+    if(t&&t!==traLoi&&!(traLoi.length>1500&&t===traLoi.slice(0,1500)+'…'))b.append(Object.assign(el('div','m em'),{innerHTML:markdown(t)}));
+  }
+  else if(e.k=='hoi'){
+    const h=them('hoi',''); h.dataset.id=e.id; if(e.phu)h.append(el('i','nhanPhu','Parallel'));h.append(el('b','',({Edit:'Wants to edit a file',Write:'Wants to write a file',Bash:'Wants to run a command'})[e.n]||'May I run: '+e.n),veQuyen(e.t));
+    if('moi' in e){
+      if(e.tatCa)h.append(el('div','','Replace all matches'));
+      const cu=e.cu?.split(/\r?\n/)||[],moi=e.moi.split(/\r?\n/);
+      let i=0,a=cu.length,b=moi.length;
+      while(i<a&&i<b&&cu[i]===moi[i])i++;
+      while(a>i&&b>i&&cu[a-1]===moi[b-1]){a--;b--}
+      if(e.cu===null)h.append(el('div','','Could not read the old version in the project (1 MB max)'));
+      if(i&&e.n==='Write')h.append(el('div','','From line '+(i+1)));
+      if(a>i&&e.cu)h.append(el('pre','tru','− '+cu.slice(i,a).join('\n− ')));
+      if(b>i&&e.moi)h.append(el('pre','cong','+ '+moi.slice(i,b).join('\n+ ')));
+      if(!e.moi)h.append(el('div','','New content is empty'));
+      else if(i===a&&i===b)h.append(el('div','','Content unchanged'));
+    }
+    for(const [ok,ten] of [[true,'Allow'],[false,'Deny']]){const b=el('button',ok?'pri':'',ten);b.onclick=()=>api('/api/duyet'+q(),{req:e.id,ok});h.append(b)}
+
+  }
+  else if(e.k=='da'){const h=[...document.querySelectorAll('.hoi')].find(x=>x.dataset.id==e.id);if(h){h.querySelectorAll('button').forEach(b=>b.remove());h.append(el('div','',e.ok?'You allowed it':'You denied it'))}}
+  else if(e.k=='file'){
+    const old=fl.findIndex(x=>x.t===e.t);
+    if(old!==-1){fl.splice(old,1);if(chon>=old)chon--}
+    const f={ts:e.stamp||e.ts,task:e.task,t:e.t,l:loai(e.t),u:'/api/file'+q()+'&f='+encodeURIComponent(e.t)+'&v='+(e.ts||0)};fl.push(f);
+    if(!layout.hideRight)hienMan(true);
+    if(f.l!='file'&&Date.now()-chonLuc>20000)chon=fl.length-1;
+    veKhung();
+  }
+}
+let tg=null;
+function toolChat(e){
+  if(!tg||tg!==chat.lastElementChild){tg=document.createElement('details');chat.append(tg);tg.className='tg';tg.append(el('summary'))}
+  const text='⎿ '+dongHo(e.ts)+'  '+(e.n&&e.n!==e.t?e.n+'  ':'')+e.t;
+  tg.firstChild.textContent=(tg.children.length>1?tg.children.length+' steps · ':'')+text;
+  tg.append(el('div','',text));
+}
+function veQT(){
+  const h=$('#qt');h.textContent='';
+  for(const x of tl.slice().reverse().slice(0,40)){const r=el('div');r.append(el('span','',x.ts?dongHo(x.ts):''),el('span','t',x.t));h.append(r)}
+}
+function hienTai(){const m=fl.filter(f=>f.l!='file');return fl[chon]&&fl[chon].l!='file'?fl[chon]:m[m.length-1]}
+function veKhung(){
+  $('#counts').textContent=fl.length+' files';
+  const k=$('#kh'),t=$('#th');t.textContent='';
+  $('#wa').hidden=!webOn||!!ann;
+  if((webOn||waRieng.length)&&!layout.hideRight&&man.hidden)hienMan(true);
+  if(ann||webOn){$('#vs').classList.remove('chichip');thumbs(t);veTbk();return}
+  const media=fl.map((f,i)=>({f,i})).filter(x=>x.f.l!='file'), cac=fl.filter(f=>f.l=='file');
+  $('#tenf').textContent=media.length?media.length+' deliverables':'';
+  if(!media.length){k.textContent='';k.append(el('div','tdm','Images and videos I make will appear here'))}
+  else{
+    const f=fl[chon]&&fl[chon].l!='file'?fl[chon]:media[media.length-1].f;
+    const giu=k.firstChild&&k.firstChild.dataset&&k.firstChild.dataset.u===f.u;
+    let v;
+    if(giu){}
+    else if(f.l=='anh'){v=el('img');v.src=f.u;v.style.cursor='zoom-in';v.onclick=()=>{$('#to img').src=f.u;$('#to').style.display='grid'}}
+    else if(f.l=='vd'){v=el('video');v.src=f.u;v.controls=true;v.preload='metadata'}
+    else if(f.l=='pdf'){v=el('iframe');v.src=f.u+'#view=FitH';v.style.cssText='width:100%;height:100%;border:0;background:#fff'}
+    else{v=el('audio');v.src=f.u;v.controls=true}
+    if(!giu){k.textContent='';v.title=f.t;v.dataset.u=f.u;k.append(v)}
+    for(const {f:g,i} of media.slice().reverse()){
+      let n;if(g.l=='anh'){n=el('img');n.src=g.u;n.loading='lazy'}else{n=el('div','vd',g.l=='vd'?'Video':g.l=='pdf'?'PDF':'Audio')}
+      n.title=g.t;if(g===f)n.classList.add('on');n.onclick=()=>{chon=i;chonLuc=Date.now();veKhung()};t.append(n)}
+  }
+  // tệp không xem trước được: bấm là mở thư mục chứa nó
+  for(const g of cac.slice().reverse()){const a=el('a');a.append(el('span','',g.t.split(/[\\/]/).pop()));a.href='#';a.title='Open containing folder '+g.t;
+    a.onclick=async e=>{e.preventDefault();const k=await api('/api/thu-muc'+q(),{file:g.t});if(!k.ok)toast('Could not open this file’s folder')};
+    const n=el('button','banNho','↺');n.type='button';n.title='Previous version of '+g.t.split(/[\\/]/).pop();n.onclick=()=>xemBanTruoc(g);const cap=el('div','capTep');cap.append(a,n);t.append(cap)}
+  $('#vs').classList.toggle('chichip',!media.length&&!webOn&&!ann);$('#approve').disabled=!media.length;
+  veTbk();baoXem();
+}
+function thumbs(t){
+  for(const {f:g,i} of fl.map((f,i)=>({f,i})).filter(x=>x.f.l!='file').reverse()){
+    let n;if(g.l=='anh'){n=el('img');n.src=g.u;n.loading='lazy'}else{n=el('div','vd',g.l=='vd'?'Video':'Audio')}
+    n.title=g.t;n.onclick=()=>{if(ann&&ann.marks.length){toast('Annotating: send it or exit first');return}webOn=false;webUrl='';$('#wb').hidden=true;thoat();chon=i;chonLuc=Date.now();veKhung()};t.append(n)}
+}
+
+/* ---------- trạng thái ---------- */
+function veTrangThai(){
+  const x=P(); if(!x)return;
+  // đang xem nhánh thì tiêu đề ghi rõ thuộc dự án nào, khớp với nhãn bên trái
+  {const c=x.cha&&ds.find(d=>d.id===x.cha);let n=$('#chaTen');if(!n){n=el('button','');n.id='chaTen';n.type='button';n.style.cssText='flex:none;white-space:nowrap;background:none;border:0;padding:0;color:var(--mo);font-weight:700;text-transform:uppercase;cursor:pointer';$('#ten').before(n)}n.hidden=!c;if(c){n.textContent=c.ten+' › ⑂';n.title='Back to main project';n.onclick=()=>chonDA(c.id)}}
+  {const d=$('#dem'),m=/^(\d+)\/(\d+)/.exec(d.textContent);if(m)d.textContent=m[0]+(m[1]===m[2]&&dangChay(x)?' · from the previous task':'')}
+  const [color,ten]=status(x),s=$('#st');s.replaceChildren();
+  $('#tt').textContent=ten;$('#tt').style.color='var(--c-'+color+')';
+  $('#group').textContent=group(x);$('#ram').textContent=metrics(x);$('#ram').classList.toggle('gpu',metrics(x).includes('GPU'));$('#eta').replaceChildren(eta(x)||'');
+  drawAlerts();drawTeam();recent(x);veNhanh();
+  $('#dung').disabled=!(x.state=='lam'||x.state=='cho');
+  const lam=dangLam(x),tam=$('#tam');
+  tam.hidden=!tenTam(x);tam.textContent=tenTam(x);tam.onclick=()=>tamTiep(x);
+  $('#folder').disabled=$('#model').disabled=$('#mode').disabled=lam;
+  $('#ngay').hidden=!lam;
+  const han=({allowed:'Limit available',allowed_warning:'Limit almost reached',rejected:'Limit reached'})[x.han];
+  const muc=[Number.isFinite(x.token)?'Context: '+x.token.toLocaleString('en-GB')+' token':'',han].filter(Boolean).join(' · ');
+  $('#muc').hidden=!muc;$('#muc').textContent=muc;
+  veHang(x,lam);
+  $('#gui').textContent='Send';
+  s.classList.toggle('running',dangChay(x));
+  s.append(el('b','',ten),el('span','',x.state==='lam'&&x.t0?phut((Date.now()-x.t0)/1000):x.live?'PowerShell':''),el('span','step',viecGiao(x)||x.viec||''));
+  const td=tienDoViec(x,true);if(td){s.classList.add('coTienDo');s.replaceChildren(el('b','',ten),td,Object.assign(el('span','step',viecGiao(x)||x.viec||''),{title:x.viec||''}))}else s.classList.remove('coTienDo');
+  $('#counts').textContent=fl.length+' files'+(x.bao?.giay!=null?' · Last turn '+phut(x.bao.giay):'');
+  const cb=$('#canh'), sg=JSON.stringify([x.id,x.state,x.live,x.mode,x.ten]);
+  if(!xn&&sg!==sigCanh){sigCanh=sg;cb.textContent='';
+  if(x.live){const d=el('div');d.append(el('span','','This session is still open in PowerShell (“'+x.live.ten+'”). Close that tab before messaging from the app.'));
+    if(x.live.hwnd){const b=el('button','','Go to that PowerShell tab');b.onclick=()=>api('/api/vao',{hwnd:x.live.hwnd,tab:x.live.tab});d.append(b)}cb.append(d)}
+  if(x.state=='ngat'){const d=el('div');d.append(el('span','','The computer shut down or the app stopped while I was working.'));const b=el('button','pri','Continue unfinished work');b.onclick=()=>guiText('The computer shut down while I was working. Review the latest unfinished work and continue from where it was interrupted.');d.append(b);cb.append(d)}
+  if(x.mode=='tu'){const d=el('div');d.append(el('span','','Auto-approve everything is on: I run every command without asking you.'));cb.append(d)}
+  }
+  $('#tut').checked=x.tuTiep;if(document.activeElement!==$('#kieu'))$('#kieu').value=x.kieu||'can';
+  $('#an').textContent=x.luuTru?'Reopen':'Close project';
+  const nt=$('#tdXong');nt.hidden=x.luuTru||tabCua(x)!=='td';nt.textContent=x.hang?'Reviewed, keep working':'Review done';nt.title=x.hang?'Still '+x.hang+' queued tasks: resume and return to Running':'No tasks left: move to Idle';
+  $('#an').disabled=lam;
+}
+setInterval(()=>{const x=P();if(x&&x.state=='lam')veTrangThai()},1000);
+
+/* ---------- gửi ---------- */
+async function guiText(t){const r=await api('/api/gui'+q(),{text:t,anh:[]});return r.ok}
+const nhap=new Map();
+function nhapTam(id){
+  if(!nhap.has(id))nhap.set(id,{text:'',tep:[]});
+  return nhap.get(id);
+}
+function veHang(x,lam){
+  const h=$('#hang'),sig=JSON.stringify([x.id,x.tin,lam,x.state]);
+  if(h.dataset.sig===sig)return;
+  h.dataset.sig=sig;h.textContent='';
+  if(!x.tin?.length)return;
+  const nut=(ten,b)=>{
+    const n=el('button','',ten);
+    n.onclick=async()=>{if(!(await api('/api/hang'+q(),b)).ok)toast('Could not update queued messages');quet()};
+    return n;
+  };
+  h.append(el('b','','Paused · '+x.tin.length+' requests'));
+  if(!lam&&x.state!=='tam')h.append(nut('Run now',{chay:true}));
+  for(const t of x.tin){const d=el('div','tin');d.append(el('span','',t.text),nut('Discard',{bo:t.id}));h.append(d)}
+}
+async function gui(ngay=false){
+  const id=cur,d=nhapTam(id),tep=d.tep.slice(),t=$('#o').value;
+  if(dangGui||(!t.trim()&&!tep.length))return;
+  if(tep.some(x=>!x.file))return toast('Wait for the file upload to finish, then send');
+  dangGui=true;
+  try{
+    const text=[t,...tep.map(x=>'Attached files: '+x.file)].filter(Boolean).join('\n');
+    const due=readDue();if(due===false)return;
+    const r=await api('/api/gui'+q(),{text,ngay,due,ack:replyId});
+    if(!r.ok)return toast(r.status==423?'Session is open in PowerShell or the folder is gone':'Message not sent');
+    if(id===cur&&$('#o').value===t){$('#o').value='';replyId='';$('#due').value='';$('#when').value='';$('#due').onchange()}
+    if(d.text===t)d.text='';
+    d.reply='';d.when='';d.due='';if(cur===id)$('#o').placeholder='Give me a task…';d.tep=d.tep.filter(x=>!tep.includes(x));veTep();quet();
+  }catch{toast('Connection lost while sending')}finally{dangGui=false}
+}
+$('#ngay').onclick=()=>gui(true);
+$('#f').onsubmit=e=>{e.preventDefault();gui()};
+$('#o').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();gui()}};
+function veTep(){
+  const h=$('#cho'),d=nhapTam(cur);h.textContent='';
+  for(const x of d.tep){
+    const b=el('button','tep'),ten=el('span','',(x.file?'':'Loading… ')+x.ten);
+    b.type='button';b.title='Discard '+x.ten;b.append(ten,' ×');
+    b.onclick=()=>{d.tep=d.tep.filter(t=>t!==x);veTep()};h.append(b);
+  }
+}
+async function nhan(f){
+  if(!f||!cur)return;
+  if(f.size>100*1024*1024)return toast('100 MB max per file');
+  const d=nhapTam(cur),x={ten:f.name};d.tep.push(x);veTep();
+  try{
+    const r=await fetch('/api/tai'+q()+'&ten='+encodeURIComponent(f.name),{method:'POST',body:f});
+    if(!r.ok)throw Error();
+    x.file=(await r.json()).file;
+  }catch{d.tep=d.tep.filter(t=>t!==x);toast('Could not load '+x.ten)}
+  veTep();
+}
+$('#trochuyen').ondragover=e=>e.preventDefault();
+for(const k of ['dragover','drop'])document.addEventListener(k,e=>e.preventDefault());
+$('#trochuyen').ondrop=e=>{e.preventDefault();for(const f of e.dataTransfer.files)nhan(f)};
+$('#trochuyen').onpaste=e=>{
+  const a=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'));
+  if(a.length){e.preventDefault();a.forEach(nhan)}
+};
+$('#chat').onclick=async e=>{
+  if(!e.target.matches('.ma button'))return;
+  try{await navigator.clipboard.writeText(e.target.nextElementSibling.textContent);toast('Code copied')}catch{toast('Could not copy code')}
+};
+$('.kep').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('#kem').click()}};
+$('#kem').onchange=e=>{for(const f of e.target.files)nhan(f);e.target.value=''};
+$('#dung').onclick=async()=>{await api('/api/dung'+q());quet()};
+$('#to').onclick=e=>e.currentTarget.style.display='none';
+
+/* ---------- cấu hình ---------- */
+async function luu(b){
+  const r=await api('/api/cauhinh'+q(),b);
+  $('#folder').classList.toggle('sai',r.status==400);
+  if(r.status==409)toast('Working now; wait until I finish to change this');
+  if(r.ok){const c=await r.json();$('#folder').value=c.folder;$('#model').value=c.model;$('#mode').value=c.mode;await quet()}
+}
+$('#suaTen').onclick=()=>doiTen(cur);
+async function veHanMuc(){try{const h=await(await fetch('/api/han-muc')).json(),m=$('#hanmuc'),a=[];
+  if(h.cpu!=null)a.push('CPU '+h.cpu+'%');
+  if(h.h5)a.push('Claude 5-hour '+h.h5.dung+'%');
+  if(h.tuan)a.push((h.h5?'week ':'Claude week ')+h.tuan.dung+'%');
+  if(!h.h5&&!h.tuan)a.push('Claude: no usage data yet');
+  if(h.phanh)a.push('THROTTLING: '+h.phanh);
+  m.textContent=a.join(' · ');m.classList.toggle('phanh',!!h.phanh);
+  m.title=h.luc?'Usage recorded at '+new Date(h.luc).toLocaleString('en-GB'):'No usage data yet';}catch{}}
+veHanMuc();setInterval(veHanMuc,30000);
+async function xemBanTruoc(tep){
+  const f=tep?.t?tep:fl[chon]&&fl[chon].l!='file'?fl[chon]:fl.filter(x=>x.l!='file').at(-1);if(!f)return toast('No deliverables yet');
+  const q2=q()+'&f='+encodeURIComponent(f.t),ds=await(await fetch('/api/ban'+q2)).json();
+  const d=el('dialog','banTruoc');d.append(el('h3','','Versions of '+f.t.split(/[\\/]/).pop()));
+  if(!ds.length)d.append(el('p','','No versions kept yet.'));
+  for(const b of ds){const r=el('div','dongBan'),a=el('a','',new Date(b.luc).toLocaleString('en-GB'));a.href='/api/ban'+q2+'&b='+b.id;a.target='_blank';
+    const n=el('button','','Restore this version');n.onclick=async()=>{const k=await api('/api/ban'+q(),{f:f.t,b:b.id});if(k.ok){d.close();toast('Old version restored. The latest one is still kept.')}else toast((await k.json().catch(()=>({}))).loi||'Could not restore: the file is open elsewhere.')};
+    r.append(a,n);d.append(r)}
+  const x=el('button','','Close');x.onclick=()=>d.close();d.append(x);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}
+{const n=el('button','','Previous version');n.id='banTruocNut';n.type='button';n.onclick=xemBanTruoc;$('#approve').parentElement.append(n)}
+$('#chat').addEventListener('click',e=>{const a=e.target.closest('a.tep');if(!a)return;e.preventDefault();
+  const chuan=t=>String(t).replace(/\\/g,'/').toLowerCase(),i=fl.findIndex(x=>chuan(x.t)===chuan(a.dataset.f));
+  if(i<0){toast('This file is not in the deliverables panel: '+a.dataset.f);return}chon=i;chonLuc=Date.now();hienMan(true);veKhung()});
+$('#ten').oninput=e=>e.target.title=e.target.value;
+$('#ten').onchange=e=>luu({ten:e.target.value});
+$('#folder').onchange=e=>luu({folder:e.target.value.trim()});
+$('#model').onchange=e=>luu({model:e.target.value});
+$('#tut').onchange=e=>luu({tuTiep:e.target.checked});
+async function thamDinh(id,cho){
+  const x=ds.find(d=>d.id===id);if(!x)return;
+  const k=await api('/api/cauhinh?id='+encodeURIComponent(id),{choTD:cho});
+  if(!k.ok){toast('Could not change, try again');return}
+  await quet();sigBar='';veBar();if(id===cur)veTrangThai();
+  toast(cho?'Moved “'+x.ten+'” to waiting for review':x.hang?'“'+x.ten+'” still has work, I will continue':'Reviewed “'+x.ten+'”, moved to Idle');
+}
+$('#tdXong').onclick=()=>thamDinh(cur,false);
+async function dongMo(id){
+  const x=ds.find(d=>d.id===(typeof id==='string'?id:cur));if(!x)return;const dong=!x.luuTru;
+  if(dong&&(x.state=='lam'||x.state=='cho')){toast('I am still working; close it when I finish');return}
+  const k=await api('/api/cauhinh?id='+encodeURIComponent(x.id),{luuTru:dong});
+  if(!k.ok){toast('Could not close, try again');return}
+  await quet();
+  if(dong){
+    if(x.id===cur){es?.close();localStorage.removeItem('cur');$('#counts').textContent=$('#muc').textContent='';cur='';$('#canh').textContent='';sigCanh='';$('#trong').hidden=false;$('#mh').hidden=true;$('#cot').hidden=true}
+    sigBar='';veBar();toast('Closed “'+x.ten+'”'+(x.hang?' · still '+x.hang+' queued messages':'')+', find it in “Project history”')}
+  else veTrangThai();
+}
+function hoiChu(tieuDe,giaTri,xong){
+  if($('#hm'))return;
+  const f=el('form');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const o=el('input');o.value=giaTri;o.maxLength=80;
+  const huy=el('button','','Cancel'),luuN=el('button','pri','Save'),nut=el('div','nut');huy.type='button';nut.append(huy,luuN);f.append(o,nut);
+  const dong=hopThoai(tieuDe,f);huy.onclick=dong;f.onsubmit=e=>{e.preventDefault();dong();xong(o.value.trim())};o.focus();o.select();
+}
+function doiTen(id){
+  const x=ds.find(d=>d.id===id);if(!x)return;
+  hoiChu('Rename project',x.ten,async ten=>{if(!ten||ten===x.ten)return;
+    const k=await api('/api/cauhinh?id='+encodeURIComponent(id),{ten});if(!k.ok){toast('Could not rename');return}
+    if(id===cur)$('#ten').title=$('#ten').value=ten;await quet();sigBar='';veBar()});
+}
+function menuDA(id,cx,cy){
+  const x=ds.find(d=>d.id===id);if(!x)return;document.querySelector('#mn')?.remove();
+  const chayDo=x.state=='lam'||x.state=='cho';
+  const m=el('div');m.id='mn';m.setAttribute('role','menu');
+  m.style.cssText='position:fixed;z-index:70;min-width:220px;background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px';
+  const dau=el('div','',x.ten);dau.style.cssText='font-size:12px;color:var(--mo);padding:2px 8px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';m.append(dau);
+  const tat=()=>{m.remove();removeEventListener('mousedown',ngoai,true);removeEventListener('keydown',phim,true)};
+  const ngoai=e=>{if(!m.contains(e.target))tat()}, phim=e=>{if(e.key==='Escape'){e.stopPropagation();tat()}};
+  const muc=(chu,fn)=>{const b=el('button','',chu);b.setAttribute('role','menuitem');b.style.textAlign='left';b.onclick=()=>{tat();fn()};m.append(b);return b};
+  muc('Rename',()=>doiTen(id));
+  if(!chayDo)muc('Start a new session (summarize, saves usage)',async()=>{const k=await api('/api/phien-moi?id='+encodeURIComponent(id));if(!k.ok)toast((await k.json().catch(()=>({}))).loi||'Could not start a new session')});
+  muc('Change group · '+group(x),()=>hoiChu('Group: '+NHOM_VIEC.join(', ')+' or a new name (leave empty to auto-detect)',group(x),async nhom=>{await api('/api/cauhinh?id='+encodeURIComponent(id),{nhom});quet()}));
+  muc('Open',()=>chonDA(id));
+  muc(tuy.ghim.includes(id)?'Unpin':'Pin',()=>ghim(id));
+  if(!x.luuTru&&tabCua(x)!=='chay')muc(x.choTD?'Review done':'Move to waiting for review',()=>thamDinh(id,!x.choTD));
+  if(tenTam(x))muc(tenTam(x),()=>tamTiep(x));
+  if(chayDo)muc('Stop current work and close',async()=>{
+    await api('/api/dung?id='+encodeURIComponent(id),{});
+    for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,500));await quet();const y=ds.find(d=>d.id===id);if(!y||(y.state!='lam'&&y.state!='cho'))break}
+    dongMo(id)});
+  else muc('Close the project and move it to History',()=>dongMo(id));
+  document.body.append(m);
+  m.style.left=Math.min(cx,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.min(cy,innerHeight-m.offsetHeight-8)+'px';
+  addEventListener('mousedown',ngoai,true);addEventListener('keydown',phim,true);
+}
+$('#an').onclick=()=>dongMo();
+$('#kieu').onchange=e=>{
+  const v=e.target.value,x=P(),ghi=async()=>{await luu({kieu:v});$('#kieu').value=v;toast(x.state==='lam'||x.state==='cho'?'Changed, takes effect from the next message':'Working style changed')};
+  if(v!=='tudong'){ghi();return}
+  e.target.value=x.kieu||'can';
+  const cb=$('#canh');cb.textContent='';xn=true;sigCanh='';
+  const d=el('div');d.append(el('span','','Run to the end: I run commands and edit/delete files without asking. Spending money, publishing and logging in are still reported to you. Turn on?'));
+  const ok=el('button','pri','Turn on run to the end'),no=el('button','','Cancel');
+  ok.onclick=async()=>{xn=false;await ghi();veTrangThai()};no.onclick=()=>{xn=false;veTrangThai()};d.append(ok,no);cb.append(d);
+};
+$('#mode').onchange=e=>{
+  const v=e.target.value, x=P(); if(v!='tu'){luu({mode:v});return}
+  e.target.value=x.mode;
+  const cb=$('#canh');cb.textContent='';xn=true;sigCanh='';
+  const d=el('div');d.append(el('span','','Auto-approve everything means I run every command and edit/delete files without asking you. Turn on for this project?'));
+  const ok=el('button','pri','Turn on auto-approve everything'),no=el('button','','Cancel');
+  ok.onclick=async()=>{xn=false;await luu({mode:'tu'});veTrangThai()};no.onclick=()=>{xn=false;veTrangThai()};d.append(ok,no);cb.append(d);
+};
+$('#tim').oninput=()=>{sigBar='';veBar()};
+function moTim(mo){$('#bar .tim').hidden=!mo;$('#kinh').setAttribute('aria-expanded',mo);if(mo)$('#tim').focus();else if($('#tim').value){$('#tim').value='';trung=new Set();sigBar='';veBar()}}
+$('#kinh').onmousedown=e=>e.preventDefault();
+$('#kinh').onclick=()=>moTim($('#bar .tim').hidden);
+$('#tim').onkeydown=e=>{if(e.key==='Escape'){moTim(false);$('#kinh').focus()}};
+$('#tim').onblur=()=>{if(!$('#tim').value.trim())moTim(false)};
+for(const b of $('#tabDs').children)b.onclick=()=>{localStorage.tabDs=b.dataset.t;if($('#tim').value)moTim(false);sigBar='';veBar();$('#ds').scrollTop=0};
+/* ---------- động cơ agent + dự án mới tự lập đội ---------- */
+let DC=[];
+async function napDongCo(){
+  try{DC=await (await fetch('/api/dongco')).json()}catch{return}
+  const m=$('#model'),v=m.value;m.textContent='';
+  for(const d of DC){const o=el('option','',d.ten);o.value=d.id;m.append(o)}
+  if(v)m.value=v;
+}
+const tenEngine=id=>(DC.find(d=>d.id==id)||{ten:id}).ten;
+function veDoi(box,d){
+  box.textContent='';
+  box.append(el('div','tong','Team '+d.tong+' agents'),el('div','ly',d.lyDo));
+  const tb=d.trangBi;
+  if(tb&&(tb.skills.length||tb.repos.length)){
+    const w=el('div','tb');w.append(el('div','ly','Suggested tools (matched to the description)'));
+    for(const x of tb.skills){const c=el('span','ck cx',''+x.ten);c.title=x.mo;w.append(c)}
+    for(const x of tb.repos){const c=el('span','ck cl',''+x.ten);c.title=x.mo;w.append(c)}
+    box.append(w);
+  }
+  for(const v of d.vai){
+    const r=el('div','dv'),l=el('div');l.append(document.createTextNode(v.ten));
+    l.append(el('br'));l.append(el('small','',(v.vaiTro||'')+(v.agent?' · '+v.agent:'')));
+    const c=el('span','ck '+(v.kieu=='lead'?'cl':v.kieu=='qa'?'cq':'cx'),v.kieu=='lead'||v.engine=='codex'||v.engine=='claude'?(v.engine=='claude'?'Claude':v.engine=='codex'?'Codex':tenEngine(v.engine)):tenEngine(v.engine));
+    r.append(l,c);box.append(r);
+  }
+}
+function hopThoai(tieuDe,noiDung){
+  const o=el('div');o.id='hm';const h=el('div','hop');h.setAttribute('role','dialog');h.append(el('h3','',tieuDe),noiDung);o.append(h);
+  const dong=()=>{o.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key=='Escape')dong()};
+  document.addEventListener('keydown',kd);o.onmousedown=e=>{if(e.target===o)dong()};document.body.append(o);return dong;
+}
+/* ---------- lịch sử dự án (chỗ tra cứu riêng) ---------- */
+$('#ls').onclick=()=>{
+  if($('#hm'))return;
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const tim=el('input');tim.placeholder='Search by name, folder or report text…';
+  const list=el('div');list.style.cssText='display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto';
+  const thoat_=el('button','','Close window'),nut=el('div','nut');nut.append(thoat_);f.append(tim,list,nut);
+  const dong=hopThoai('Project history',f);thoat_.onclick=dong;
+  const boDau=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  const ve=()=>{
+    const kw=boDau(tim.value.trim()), l=ds.filter(x=>x.luuTru&&!x.cha&&(!kw||boDau([x.ten,x.folder,x.bao&&x.bao.t].join(' ')).includes(kw))).sort((a,b)=>b.last-a.last);
+    list.textContent='';
+    if(!l.length)list.append(el('div','tdm',kw?'No matching project':'No closed projects yet'));
+    for(const x of l){
+      const r=el('div');r.style.cssText='border:1px solid var(--vien);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:none';
+      const ngay=x.last?new Date(x.last).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'no tasks yet';
+      const phu=el('div','',ngay+' · '+x.folder);phu.style.cssText='font-size:12px;color:var(--mo);overflow-wrap:anywhere';
+      r.append(el('b','',x.ten),phu);
+      if(x.bao&&x.bao.t){const t=el('div','',x.bao.t.replace(/[*`#]/g,'').replace(/\s+/g,' ').slice(0,180));t.style.fontSize='13px';r.append(t)}
+      const xem=el('button','','View'),mo=el('button','pri','Reopen'),h=el('div','nut');h.append(xem,mo);r.append(h);
+      xem.onclick=()=>{dong();chonDA(x.id)};
+      mo.onclick=async()=>{mo.disabled=true;const k=await api('/api/cauhinh?id='+encodeURIComponent(x.id),{luuTru:false});if(!k.ok){mo.disabled=false;toast('Could not reopen');return}await quet();dong();chonDA(x.id)};
+      list.append(r);
+    }
+  };
+  tim.oninput=ve;ve();tim.focus();
+};
+/* ---------- khôi phục sau khi tắt web / tắt máy ---------- */
+const TIEP_TUC='The computer or app shut down while I was working. Review the latest unfinished work and continue from where it was interrupted.';
+function moKhoiPhuc(){
+  if($('#hm'))return;
+  const ngat=ds.filter(x=>!x.luuTru&&x.state=='ngat'), dongR=ds.filter(x=>x.luuTru&&!x.cha).sort((a,b)=>b.last-a.last);
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const list=el('div');list.style.cssText='display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto';
+  const o=[];
+  const nhom=(ten,l,san)=>{if(!l.length)return;const d=el('div','',ten+' · '+l.length);d.style.cssText='font-size:12px;color:var(--mo);margin-top:4px';list.append(d);
+    for(const x of l){const r=el('label');r.style.cssText='display:flex;flex-direction:row;gap:10px;align-items:center;border:1px solid var(--vien);border-radius:10px;padding:8px 12px;color:inherit;flex:none';
+      const c=el('input');c.type='checkbox';c.checked=san;c.style.cssText='width:auto;margin:0';
+      const t=el('div');const p=el('div','',(x.last?'Last '+truoc(x.last):'no tasks yet')+(x.hang?' · still '+x.hang+' queued messages':''));p.style.cssText='font-size:12px;color:var(--mo)';
+      t.append(el('b','',x.ten),p);r.append(c,t);list.append(r);o.push({x,c})}};
+  nhom('Interrupted midway (continue from there)',ngat,true);
+  nhom('Still has queued messages',ds.filter(x=>!x.luuTru&&x.hang&&!dangLam(x)&&x.state!='ngat'),false);
+  nhom('You closed these (tick to bring back)',dongR,false);
+  if(!o.length)list.append(el('div','tdm','Nothing to restore: all open projects are intact.'));
+  const huy=el('button','','Later'),lam=el('button','pri','Restore selected'),nut=el('div','nut');nut.append(huy,lam);lam.disabled=!o.length;
+  f.append(list,nut);const tat=hopThoai('Restore projects',f);huy.onclick=tat;
+  lam.onclick=async()=>{
+    const chonR=o.filter(i=>i.c.checked);if(!chonR.length){toast('No project selected');return}
+    lam.disabled=true;const loi=[];
+    for(const {x} of chonR){
+      const id=encodeURIComponent(x.id);
+      try{
+        if(x.luuTru){const k=await api('/api/cauhinh?id='+id,{luuTru:false});if(!k.ok)throw 0}
+        else if(x.hang&&x.state!='ngat'){if(!(await api('/api/hang?id='+id,{chay:true})).ok)throw 0}
+        else if(x.state=='ngat'){const k=await api('/api/gui?id='+id,{text:TIEP_TUC});if(!k.ok)throw 0;await new Promise(r=>setTimeout(r,1500))}
+      }catch{loi.push(x.ten)}
+    }
+    await quet();sigBar='';veBar();tat();
+    toast(loi.length?'Could not restore: '+loi.join(', ')+' (open the project to see why)':'Restored '+chonR.length+' projects');
+  };
+}
+$('#kp').onclick=moKhoiPhuc;
+// mở app mà có việc bị ngắt thì tự hỏi khôi phục (một lần mỗi lần mở)
+let daHoiKP=false;const henKP=setInterval(()=>{if(!ds.length)return;clearInterval(henKP);if(!daHoiKP&&ds.some(x=>!x.luuTru&&x.state=='ngat')){daHoiKP=true;moKhoiPhuc()}},500);
+$('#moi').onclick=()=>{
+  if($('#hm'))return;
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const ten=el('input');ten.placeholder='Project name (e.g. Online shop for a flower store)';ten.id='mten';
+  const dc=el('select');for(const d of DC){const o=el('option','',d.ten);o.value=d.id;dc.append(o)}
+  const mode=el('select');for(const [v,t] of [['hoi','Ask every time'],['sua','Auto-approve file edits'],['tu','Auto-approve everything']]){const o=el('option','',t);o.value=v;mode.append(o)}
+  const mo=el('textarea');mo.placeholder='Short description (optional). The more detail, the better the team. A name alone is fine.';
+  const lt=(t,x)=>{const l=el('label','',t);l.append(x);return l};
+  const h1=el('div','hm2');h1.append(lt('Main engine',dc),lt('Approval mode',mode));
+  const pv=el('div','dh');pv.textContent='Type a project name and I will set up the team.';
+  const tao=el('button','pri','Create project'),huy=el('button','','Cancel'),nut=el('div','nut');nut.append(huy,tao);
+  f.append(lt('Project name',ten),h1,lt('Description',mo),pv,nut);
+  const dong=hopThoai('New project',f);
+  let tm=0,seq=0;const pt=()=>{clearTimeout(tm);tm=setTimeout(async()=>{const n=++seq;if(!ten.value.trim()){pv.textContent='Type a project name and I will set up the team.';return}
+    try{const r=await (await api('/api/phan-tich',{ten:ten.value,mota:mo.value,model:dc.value})).json();if(n==seq)veDoi(pv,r)}catch{}},300)};
+  ten.oninput=mo.oninput=pt;dc.onchange=pt;
+  const tt=async()=>{if(!ten.value.trim())return ten.focus();tao.disabled=true;
+    const r=await api('/api/moi',{ten:ten.value,model:dc.value,mode:mode.value,mota:mo.value,doi:true});
+    if(!r.ok){tao.disabled=false;toast('Could not create the project');return}
+    const j=await r.json();dong();await quet();chonDA(j.id)};
+  tao.onclick=tt;huy.onclick=dong;ten.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)tt()};ten.focus();
+};
+$('#doi').onclick=async()=>{
+  if($('#hm')||!cur)return;
+  const d=await (await fetch('/api/doi'+q())).json(),c=await (await fetch('/api/cauhinh'+q())).json();
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const pv=el('div','dh');veDoi(pv,d);
+  const mo=el('textarea');mo.value=c.mota||'';mo.placeholder='Describe the project to re-plan the team';
+  const pl=el('button','pri','Re-plan the team'),dg=el('button','','Close'),nut=el('div','nut');nut.append(dg,pl);
+  f.append(pv,mo,nut);const dong=hopThoai('Project agent team',f);
+  pl.onclick=async()=>{pl.disabled=true;try{const d=await (await api('/api/doi'+q(),{mota:mo.value})).json();veDoi(pv,d);team=d.vai;drawTeam();toast('Team rebuilt, applies from the next turn')}finally{pl.disabled=false}};
+  dg.onclick=dong;
+};
+napDongCo();
+function taoAnhGPT(){
+  if($('#hm')||!cur)return;
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const mo=el('textarea');mo.placeholder='Describe the image. Each project keeps its own ChatGPT conversation so later images keep the same style.';mo.style.minHeight='110px';
+  const ok=el('button','pri','Draw with ChatGPT'),dg=el('button','','Close'),nut=el('div','nut');nut.append(dg,ok);
+  f.append(mo,el('div','ly','Runs in the app’s own Chrome; no tab is opened in your Chrome. Takes about 1–3 minutes; the image appears in the work panel.'),nut);
+  const dong=hopThoai('Create image with ChatGPT',f);dg.onclick=dong;mo.focus();
+  ok.onclick=async()=>{const t=mo.value.trim();if(t.length<3)return mo.focus();const id=cur;dong();toast('ChatGPT is drawing; the image will appear in the work panel…');
+    try{const r=await api('/api/anh?id='+encodeURIComponent(id),{prompt:t,manual:true});const j=await r.json();toast(r.ok?'ChatGPT image ready ('+j.files.length+' images)':(j.loi||'ChatGPT has not returned an image'))}catch{toast('Connection lost while waiting for ChatGPT')}};
+}
+$('#cn').onclick=async()=>{
+  if($('#hm'))return;
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const tt=el('div','dh'),nut=el('div','nut');nut.style.cssText='flex-wrap:wrap;justify-content:flex-start';
+  const ghi=t=>{tt.textContent='';for(const x of t)tt.append(el('div','',x))};
+  const ve=async()=>{const s=await (await fetch('/api/cau-noi')).json();
+    ghi(['App’s own Chrome: '+(s.chay?'running ('+(s.kieu=='dn'?'visible window':s.kieu=='nen'?'headless':'off-screen window')+')':'not running'),
+      'ChatGPT: '+(s.dangNhap===true?'signed in ('+s.ten+')':s.dangNhap===false?(s.chan?'headless mode blocked, try "off-screen window"':'NOT signed in'):'not checked'),
+      'One sign-in is shared by all projects and sessions.']);return s};
+  const goi=async(url,b)=>{ghi(['Working…']);try{const r=await api(url,b||{});const j=await r.json();if(!r.ok)toast(j.loi||'Error');return j}catch{toast('Connection error')}finally{await ve()}};
+  const nb=(t,fn,c)=>{const b=el('button',c||'',t);b.onclick=fn;nut.append(b)};
+  nb('1. Open sign-in window',()=>goi('/api/cau-noi/mo',{kieu:'dn'}),'pri');
+  nb('2. Signed in → run in background',async()=>{await goi('/api/cau-noi/mo',{kieu:'ngoai'});await goi('/api/cau-noi/kiem')},'pri');
+  nb('Check sign-in',()=>goi('/api/cau-noi/kiem'));
+  
+  nb('Close the app’s Chrome',()=>goi('/api/cau-noi/dong'));
+  const dg=el('button','','Close'),n2=el('div','nut');n2.append(dg);
+  f.append(tt,el('div','ly','Press 1: a ChatGPT window appears and you sign in yourself (I never type passwords). Then press 2: the window moves off-screen (its taskbar icon stays, do not close it). All projects create images through it after that.'),nut,n2);
+  const dong=hopThoai('ChatGPT bridge',f);dg.onclick=dong;ve();
+};
+$('#kho').onclick=async()=>{
+  if($('#hm'))return;
+  const k=await (await fetch('/api/kho')).json();let loai='skills',q0='';
+  const f=el('div');f.style.cssText='display:flex;flex-direction:column;gap:10px';
+  const tim=el('input');tim.placeholder='Search by name or task (e.g. video, print, game, marketing)…';
+  const tab=el('div','kt'),ds=el('div');ds.id='kl';
+  const TEN={skills:'Skills',agents:'Agents',repos:'Code libraries'};
+  const ve=()=>{
+    tab.textContent='';for(const t of ['skills','agents','repos']){const b=el('button',loai==t?'on':'',TEN[t]+' ('+k[t].length+')');b.onclick=()=>{loai=t;ve()};tab.append(b)}
+    ds.textContent='';const w=q0.split(/\s+/).filter(Boolean);
+    const l=k[loai].filter(x=>{const h=(x.ten+' '+x.mo).toLowerCase();return w.every(y=>h.includes(y))}).slice(0,300);
+    for(const x of l){const r=el('div','kd');r.append(el('b','',x.ten),el('small','',x.mo||''));ds.append(r)}
+    if(!l.length)ds.append(el('div','kd','Nothing matches.'));
+  };
+  tim.oninput=()=>{q0=tim.value.toLowerCase();ve()};
+  const dg=el('button','','Close'),nut=el('div','nut');nut.append(dg);
+  f.append(tim,tab,ds,nut);const dong=hopThoai('Capability library: '+k.skills.length+' skills · '+k.agents.length+' agents · '+k.repos.length+' code libraries',f);dg.onclick=dong;ve();tim.focus();
+};
+
+/* ---------- thông báo ---------- */
+function toast(t,onclick,khoa){const h=$('#thongbao'),d=el('div','',t);if(khoa){for(const c of [...h.children])if(c.dataset.k===khoa)c.remove();d.dataset.k=khoa}d.onclick=()=>{d.remove();onclick&&onclick()};h.append(d);while(h.children.length>3)([...h.children].find(c=>!c.dataset.k?.endsWith('!'))||h.firstChild).remove();setTimeout(()=>d.remove(),9000)}
+let am;
+function moAm(){
+  if(localStorage.tatAm==='1'||!window.AudioContext)return;
+  am ||= new AudioContext();
+  if(am.state==='suspended')am.resume().catch(()=>{});
+}
+function chuong(){
+  if(localStorage.tatAm==='1'||am?.state!=='running')return;
+  const o=am.createOscillator(),g=am.createGain(),t=am.currentTime;
+  o.frequency.value=740;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);
+  o.connect(g).connect(am.destination);o.start();o.stop(t+.33);
+}
+function veAm(){const tat=localStorage.tatAm==='1',b=$('#am');b.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z'+(tat?'M16 9l6 6M22 9l-6 6':'M16 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12')+'"/></svg>';b.title=tat?'Muted, click to unmute':'Sound on, click to mute';b.setAttribute('aria-label',tat?'Unmute':'Mute');b.classList.toggle('tatAm',tat)}
+veAm();
+$('#am').onclick=()=>{localStorage.tatAm=localStorage.tatAm==='1'?'0':'1';veAm();moAm();chuong()};
+document.addEventListener('pointerdown',moAm);
+function phim(){
+  if($('#hm'))return;
+  const h=el('div','phim');
+  for(const [k,t] of [['F · Esc','Full screen · Exit'],['Ctrl + F','Search in chat'],['Ctrl + B','Show or hide right panel'],['Ctrl + K','Find and switch projects'],['↑ / ↓ · Enter','Select and open result'],['Alt + 1…9','Open projects in left-bar order'],['Enter','Send and run now'],['Shift + Enter','New line'],['Ctrl + V','Paste an image into the chat'],['Esc','Close dialog'],['?','Show shortcuts']])h.append(el('b','',k),el('span','',t));
+  const b=el('button','','Close');h.append(b);b.onclick=hopThoai('Shortcuts',h);
+}
+$('#phim').onclick=phim;
+function chuyen(){
+  const h=el('div','chuyen'),o=el('input'),l=el('div');
+  o.placeholder='Type a project name…';h.append(o,l);
+  const dong=hopThoai('Quick project switch',h);
+  let i=0,a=[];
+  function ve(){
+    l.textContent='';
+    a=ds.filter(x=>!(x.cha&&x.luuTru)&&x.ten.toLowerCase().includes(o.value.toLowerCase()));
+    a.forEach((x,j)=>{
+      const b=el('button',i===j?'pri':'',x.ten+(x.luuTru?' · Closed':''));
+      b.onclick=()=>{dong();chonDA(x.id)};l.append(b);
+    });
+    if(!a.length)l.textContent='Project not found';
+    l.children[i]?.scrollIntoView({block:'nearest'});
+  }
+  o.oninput=()=>{i=0;ve()};
+  o.onkeydown=e=>{
+    if(e.isComposing||!a.length)return;
+    if(e.key==='Enter'){e.preventDefault();l.children[i].click()}
+    if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;ve()}
+  };
+  ve();o.focus();
+}
+document.addEventListener('keydown',e=>{
+  moAm();
+  if(e.key==='Escape'&&!$('#hm')&&!$(':popover-open')&&$('#to').style.display!=='grid'&&document.body.classList.contains('full')){toggleFull();return}
+  if(cur&&e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!$('#hm')&&!e.target.closest('input,textarea,select,[contenteditable]')){toggleFull();return}
+  if(e.key==='Escape'){$('#to').style.display='none';if(xn&&!$('#hm')){xn=false;sigCanh='';veTrangThai()}return}
+  if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('#hm'))chuyen();return}
+  if($('#hm')||e.isComposing)return;
+  if(cur&&e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();timChat.focus();timChat.select()}
+  if(cur&&e.ctrlKey&&e.key.toLowerCase()==='b'){e.preventDefault();$('#batMan').click()}
+  if(e.altKey&&/^[1-9]$/.test(e.key)){e.preventDefault();$('#ds').querySelectorAll('.lb')[+e.key-1]?.click()}
+  if(e.key==='?'&&!e.target.matches('input,textarea,select,[contenteditable]')){e.preventDefault();phim()}
+});
+// tên có kèm dự án chính để không lẫn nhánh của dự án này với dự án khác
+const tenBao=(x,n)=>{const c=x.cha&&n.find(d=>d.id===x.cha);return c?c.ten+' › ⑂ '+x.ten:x.ten};
+// lời xin quyền là JSON thô: chỉ lấy tên công cụ và mô tả
+const gon=(t,quyen)=>{if(quyen&&!/^Approve \S+ · /.test(t))return 'Asking permission to run a command, click to view and approve';t=t.replace(/\*\*|`/g,'');const m=/^Approve (\S+) · ([\s\S]*)/.exec(t);if(!m)return t.replace(/\s+/g,' ').slice(0,110);const d=/"description":\s*"([^"]*)/.exec(m[2])?.[1];return ('Wants to run '+m[1]+': '+(d||m[2])).replace(/\s+/g,' ').slice(0,110)};
+// hộp thông báo: dự án chính viền xanh ngọc, nhánh viền tím kèm nhãn ⑂, cùng màu với vùng làm việc của nhánh
+function hopBao(tieuDe,nd,id,khoa){
+  const x=ds.find(d=>d.id===id),c=x?.cha&&ds.find(d=>d.id===x.cha);
+  toast('',()=>chonDA(id),khoa);const d=$('#thongbao').lastElementChild;if(!x){d.textContent=tieuDe+(nd?' — '+nd:'');return}
+  const loai=/ done$/.test(tieuDe)?['xong','Done']:/ stop$|^Error/.test(tieuDe)?['loi',/^Error/.test(tieuDe)?'Error':'Stopped']:['cho','Needs you'];
+  d.className='hb'+(c?' nhanh':'');
+  const dau=el('p','hb-dau');dau.append(el('b','',(c||x).ten));const tt=el('em','',loai[1]);tt.style.color='var(--c-'+loai[0]+')';dau.append(tt);d.append(dau);
+  if(c)d.append(el('p','hb-nhanh','⑂ Branch: '+x.ten));
+  if(nd)d.append(el('p','hb-nd',nd));
+}
+function bao(tieuDe,nd,id,cho=false){
+  const khoa=id+(cho?'!':''); // nhánh giữ hộp báo riêng, không đè hộp của dự án chính // tin cần Sếp không bị tin "xong" đè mất
+  chuong();
+  hopBao(tieuDe,nd,id,khoa);
+  if('Notification' in window&&Notification.permission=='granted')try{
+    const n=new Notification(tieuDe,{body:nd,tag:khoa,requireInteraction:cho,silent:true});n.onclick=()=>{focus();chonDA(id)}}catch{}
+}
+function veNut(){const b=$('#bt');b.hidden=!('Notification' in window)||Notification.permission=='granted';}
+$('#bt').onclick=async()=>{await Notification.requestPermission();veNut()};
+veNut();
+
+/* ---------- đánh dấu sửa + web: cả hai cùng nhìn một màn hình ---------- */
+const MAU='#ff3b3b', LOAI={pin:'pin',box:'box',pen:'strokes'};
+let ann=null, webOn=false, webUrl='', lastXem='';
+function baoXem(){const f=hienTai(),k=f?f.t:'';if(k===lastXem)return;lastXem=k;if(cur)api('/api/xem'+q(),{f:k})}
+function veTbk(){
+  product();
+  const h=$('#tbk');h.textContent='';h.classList.toggle('doan',!ann);
+  const nut=(ten,fn,c,dis,hinh)=>{const b=el('button',c||'',ten);if(hinh)b.insertAdjacentHTML('afterbegin',icon(hinh));b.onclick=fn;if(dis)b.disabled=true;h.append(b);return b};
+  if(ann){
+    for(const [k,ten] of [['pin','Pin'],['box','▭ Box'],['pen','✎ Draw']])nut(ten,()=>{ann.tool=k;veTbk()},'tl'+(ann.tool==k?' on':''));
+    nut('↶',()=>{ann.marks.pop();danhSo();veGc();vẽ()}).title='Undo';
+    nut('Delete',()=>{ann.marks=[];danhSo();veGc();vẽ()}).title='Clear all';
+    h.append(el('span','sp'));
+    nut('Send to agent ▸',guiDanhDau,'pri');nut('Exit',thoat);
+  }else{
+    const f=hienTai();
+
+    nut(waDs.length?'Webapp':'Web',()=>{webOn=true;delete localStorage['waTat'+cur];$('#wb').hidden=false;veKhung();if(!webUrl&&waDs.length)waMo();else $('#wu').focus()},webOn?'chon':'',false,'web');
+    nut('Screenshot',chupMH,'',false,'camera');
+    nut('Create image',taoAnhGPT,'',false,'spark').title='Create image with ChatGPT';
+    if(webOn)nut('Exit web',()=>{localStorage['waTat'+cur]=1;webOn=false;webUrl='';$('#wb').hidden=true;chon=-1;veKhung()},'',false,'close');
+  }
+}
+async function batDau(nguonUrl){
+  const f=hienTai();if(!f)return;let img,meta={file:f.t};
+  try{
+    if(f.l=='anh'){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=f.u})}
+    else if(f.l=='vd'){const v=$('#kh video');if(!v||!v.videoWidth){toast('Video not loaded yet');return}v.pause();
+      const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);img=c;meta.giay=v.currentTime.toFixed(1)}
+    else return;
+  }catch{toast('Could not open this image for annotation');return}
+  if(f!==hienTai())return;
+  if(typeof nguonUrl==='string'&&nguonUrl)meta.url=nguonUrl;
+  ann={img,w:img.naturalWidth||img.width,h:img.naturalHeight||img.height,marks:[],tool:'pin',meta,drag:null};
+  const k=$('#kh');k.textContent='';
+  const c=document.createElement('canvas');c.width=ann.w;c.height=ann.h;ann.cv=c;k.append(c);
+  const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=e=>{
+    const [x,y]=pos(e);c.setPointerCapture(e.pointerId);
+    if(ann.tool=='pin'){ann.marks.push({t:'pin',x,y,note:''});danhSo();veGc(true);vẽ()}
+    else ann.drag={t:ann.tool,x0:x,y0:y,x1:x,y1:y,p:[[x,y]]};
+  };
+  c.onpointermove=e=>{if(!ann.drag)return;const [x,y]=pos(e);ann.drag.x1=x;ann.drag.y1=y;if(ann.drag.t=='pen')ann.drag.p.push([x,y]);vẽ()};
+  c.onpointerup=()=>{const d=ann.drag;ann.drag=null;if(!d)return;
+    if(d.t=='box'){const w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);if(w<8||h<8){vẽ();return}ann.marks.push({t:'box',x:Math.min(d.x0,d.x1),y:Math.min(d.y0,d.y1),w,h,note:''})}
+    else{if(d.p.length<3){vẽ();return}ann.marks.push({t:'pen',p:d.p,note:''})}
+    danhSo();veGc(true);vẽ()};
+  veTbk();veGc();vẽ();
+  $('#vs').scrollIntoView({block:'nearest'});
+}
+new ResizeObserver(()=>{if(ann?.cv)vẽ()}).observe($('#kh'));
+function danhSo(){ann.marks.forEach((m,i)=>m.n=i+1)}
+function vẽ(){
+  if(!ann)return;const c=ann.cv,g=c.getContext('2d'),u=Math.max(2,ann.w/380);
+  g.clearRect(0,0,c.width,c.height);g.drawImage(ann.img,0,0,ann.w,ann.h);
+  const ds=ann.marks.slice();if(ann.drag){const d=ann.drag;ds.push(d.t=='box'?{t:'box',x:Math.min(d.x0,d.x1),y:Math.min(d.y0,d.y1),w:Math.abs(d.x1-d.x0),h:Math.abs(d.y1-d.y0),n:ann.marks.length+1}:{t:'pen',p:d.p,n:ann.marks.length+1})}
+  g.lineJoin=g.lineCap='round';g.lineWidth=u*1.6;
+  const badge=(x,y,n,big)=>{const r=Math.max(u*(big?5:4),12*Math.max(c.width/(c.clientWidth||c.width),c.height/(c.clientHeight||c.height)));x=Math.max(r,Math.min(c.width-r,x));y=Math.max(r,Math.min(c.height-r,y));g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=MAU;g.fill();g.lineWidth=u*.8;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='700 '+r*1.2+'px Segoe UI';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,y+u*.2);g.lineWidth=u*1.6};
+  for(const m of ds){g.strokeStyle=MAU;
+    if(m.t=='box'){g.strokeRect(m.x,m.y,m.w,m.h);badge(m.x,m.y,m.n)}
+    else if(m.t=='pen'){g.beginPath();m.p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();badge(m.p[0][0],m.p[0][1],m.n)}
+    else badge(m.x,m.y,m.n,true)}
+}
+function veGc(focus){
+  const h=$('#gc');h.hidden=!ann;h.textContent='';if(!ann)return;
+  if(!ann.marks.length){h.append(el('div','mo','Click the image to pin, drag to box, or draw freehand. Each point gets a red number; describe what to fix here.'));h.lastChild.style.cssText='color:var(--mo);font-size:13px';return}
+  let last=null;
+  for(const m of ann.marks){
+    const r=el('div','gcr'),i=el('input');i.value=m.note;i.placeholder='What needs fixing here?';i.oninput=()=>m.note=i.value;
+    const x=el('button','','✕');x.onclick=()=>{ann.marks=ann.marks.filter(y=>y!==m);danhSo();veGc();vẽ()};
+    r.append(el('b','',m.n),i,x);h.append(r);last=i}
+  if(focus&&last)last.focus();
+}
+function thoat(){ann=null;$('#gc').hidden=true;$('#gc').textContent='';veKhung()}
+async function guiDanhDau(){
+  if(!ann.marks.length){toast('No annotations yet');return}
+  const sc=Math.min(1,2200/Math.max(ann.w,ann.h)),out=document.createElement('canvas');
+  out.width=Math.round(ann.w*sc);out.height=Math.round(ann.h*sc);out.getContext('2d').drawImage(ann.cv,0,0,out.width,out.height);
+  const nguon=ann.meta.url?'web page '+ann.meta.url:'file '+ann.meta.file+(ann.meta.giay?' (frame at second '+ann.meta.giay+')':'');
+  const dong=ann.marks.map(m=>{const x=m.t=='pin'?m.x:m.t=='box'?m.x+m.w/2:m.p[0][0],y=m.t=='pin'?m.y:m.t=='box'?m.y+m.h/2:m.p[0][1];
+    return m.n+') '+LOAI[m.t]+' at about '+Math.round(x/ann.w*100)+'% from left, '+Math.round(y/ann.h*100)+'% from top: '+(m.note.trim()||'(no note, see the marked area)')});
+  const text='[FIX MARKS] The user marked up '+nguon+'. The attached image has a red number at each spot. Please fix:\n'+dong.join('\n')+'\nFix each point, then show me the new version.';
+  const r=await api('/api/gui'+q(),{text,anh:[out.toDataURL('image/png')]});
+  if(r.ok){thoat();toast('Annotations sent')}
+  else toast(r.status==423?'This session is still open in PowerShell, not sent':'Not sent, try again later');
+}
+async function chupMH(){
+  const id=cur;
+  toast('Capturing screen…');
+  const r=await api('/api/chup-man-hinh'+q());
+  if(!r.ok){toast('Could not capture the screen');return}
+  const {f}=await r.json();if(cur===id)moFile(f);
+}
+function moFile(f){
+  if(!fl.some(x=>x.t===f))su({k:'file',t:f});
+  const i=fl.findIndex(x=>x.t===f);
+  const u=webUrl;webUrl='';webOn=false;$('#wb').hidden=true;ann=null;chon=i;chonLuc=Date.now();veKhung();batDau(u);
+}
+const laApp=u=>{try{const x=new URL(u);return x.port===location.port&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(x.hostname)}catch{return false}};
+$('#wm').onclick=()=>{
+  let u=$('#wu').value.trim();if(!u)return;if(!/^([a-z]:[\\/]|https?:\/\/)/i.test(u))u='http://'+u;
+  if(laApp(u)){toast('This is the AI Workstation app itself');return}
+  webUrl=u;lastXem=null;api('/api/xem'+q(),{f:'',url:u});
+  const k=$('#kh');k.textContent='';const fr=document.createElement('iframe');
+  fr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals');
+  fr.src=/^[a-z]:/i.test(u)?'about:blank':u;fr.title='Web page being viewed';k.append(fr);
+  if(/^[a-z]:/i.test(u))k.append(el('div','tdm','File path: press “Capture & annotate” so we can look together'));
+  veTbk();
+};
+$('#wu').onkeydown=e=>{if(e.key=='Enter')$('#wm').click()};
+$('#wx').onclick=()=>{localStorage['waTat'+cur]=1;webOn=false;webUrl='';$('#wb').hidden=true;chon=-1;veKhung()};
+$('#wc').onclick=async()=>{
+  const id=cur;
+  const u=$('#wu').value.trim();if(!u)return;webUrl=u;toast('Capturing web page…');
+  const k=$('#kh'),w=Math.max(1280,Math.round(k.clientWidth)),h=Math.round(w*(k.clientHeight||500)/(k.clientWidth||800));
+  const r=await api('/api/chup'+q(),{url:u,w,h});
+  if(!r.ok){let m='Could not capture this page';try{m=(await r.json()).loi||m}catch{}toast(m);return}
+  const {f}=await r.json();if(cur===id)moFile(f);
+};
+
+/* ---------- webapp của dự án: chọn app, chọn môi trường ---------- */
+let waDs=[],waRieng=[],waKy='',waLan=0,waCu=false;
+async function waNap(id,tuMo){
+  if(tuMo){waDs=[];waRieng=[];waKy=''}
+  let d;try{const r=await fetch('/api/webapp?id='+encodeURIComponent(id));waCu=r.status===404;
+    // máy chủ bản cũ (chưa khởi động lại): vẫn cho xem webapp dùng chung, chưa lưu/xoá được
+    d=waCu?{chung:[{ten:'Film studio',moiTruong:{'System':'http://127.0.0.1:37970'}}]}:await r.json()}catch{d={}}
+  if(cur!==id)return;
+  const rieng=d.rieng||[],gop=new Map();
+  for(const x of (d.chung||[]).concat(rieng))gop.set(x.ten,{ten:x.ten,moiTruong:{...gop.get(x.ten)?.moiTruong,...x.moiTruong}});
+  const ds=[...gop.values()],ky=id+JSON.stringify(ds);
+  if(ky===waKy&&!tuMo)return;
+  waKy=ky;waDs=ds;waRieng=rieng;waVe();veTbk();if(rieng.length&&!layout.hideRight)hienMan(true);
+  // dự án có webapp riêng thì mở sẵn, trừ khi Sếp đã bấm thoát
+  if(tuMo&&rieng.length&&!webOn&&!ann&&!localStorage['waTat'+id]){webOn=true;$('#wb').hidden=false;veKhung();waMo()}
+}
+function waVe(){
+  const a=$('#waApp'),m=$('#waMt'),nho=(localStorage['wa'+cur]||'').split('\n');
+  a.replaceChildren(...waDs.map(x=>new Option(x.ten,x.ten)));if(!waDs.length)a.add(new Option('No webapp yet',''));
+  if(waDs.some(x=>x.ten===nho[0]))a.value=nho[0];
+  const x=waDs.find(x=>x.ten===a.value);
+  m.replaceChildren(...Object.keys(x?.moiTruong||{}).map(k=>new Option(k,k)));if(!x)m.add(new Option('Environment',''));
+  if(x&&nho[1] in x.moiTruong)m.value=nho[1];
+  a.disabled=m.disabled=$('#waTai').disabled=!x;waKhoaXoa();
+}
+// chỉ xoá được môi trường của riêng dự án này
+function waKhoaXoa(){$('#waLuu').disabled=waCu;$('#waLuu').title=waCu?'Saved after the app restarts':'';$('#waXoa').disabled=!waRieng.some(r=>r.ten===$('#waApp').value&&Object.hasOwn(r.moiTruong,$('#waMt').value))}
+async function waMo(){
+  const x=waDs.find(x=>x.ten===$('#waApp').value),u=x?.moiTruong[$('#waMt').value],tt=$('#waTt'),lan=++waLan,id=cur;tt.hidden=true;waKhoaXoa();
+  if(waCu){tt.textContent='Viewing the local environment. Adding other environments is enabled after the app restarts itself (when all projects are idle).';tt.hidden=false}
+  if(!u)return;
+  localStorage['wa'+cur]=x.ten+'\n'+$('#waMt').value;$('#wu').value=u;$('#wm').click();
+  let k;try{k=await (await fetch('/api/webapp/thu?id='+encodeURIComponent(id)+'&url='+encodeURIComponent(u))).json()}catch{return}
+  if(lan!==waLan||id!==cur)return;
+  if(k.chay===false){tt.textContent='The webapp is not running at this address. Ask me to start it, then press Reload.';$('#kh').replaceChildren(el('div','tdm','Could not connect '+u))}
+  else if(k.chan)tt.textContent='This page does not allow embedding. Press “Open separately” to view it.';
+  else return;
+  tt.hidden=false;
+}
+$('#waApp').onchange=()=>{localStorage['wa'+cur]=$('#waApp').value;waVe();waMo()};
+$('#waMt').onchange=$('#waTai').onclick=waMo;
+$('#waRieng').onclick=()=>{let u=$('#wu').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='http://'+u;window.open(u,'_blank','noopener')};
+$('#waLuu').onclick=()=>{
+  let u=$('#wu').value.trim();if(!u){toast('Paste the webapp address below and press Save');$('#wu').focus();return}
+  if(!/^https?:\/\//i.test(u))u='http://'+u;
+  try{u=new URL(u).href}catch{toast('Invalid address');return}
+  const id=cur,may=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(new URL(u).hostname);
+  const goi=($('#waApp').value||ds.find(d=>d.id===id)?.ten||'Webapp')+' · '+(may?'System':'Production');
+  hoiChu('Webapp name · environment',goi,t=>{
+    const [ten,...mt]=t.split('·').map(s=>s.trim()),moiTruong=mt.join(' ')||'System';if(!ten)return;
+    const luu=async()=>{
+      if(!(await api('/api/webapp?id='+id,{ten,moiTruong,url:u})).ok){toast('Could not save this address');return}
+      localStorage['wa'+id]=ten+'\n'+moiTruong;await waNap(id);waVe();waMo();
+    };
+    const cu=waDs.find(x=>x.ten===ten)?.moiTruong[moiTruong];
+    if(!cu||new URL(cu).href===u){luu();return}
+    const b=el('div','nut'),co=el('button','pri','Overwrite'),khong=el('button','','Cancel');b.append(khong,co);
+    const dong=hopThoai('“'+moiTruong+'” is currently '+cu+'. Overwrite?',b);khong.onclick=()=>{dong();$('#wu').value=webUrl};co.onclick=()=>{dong();luu()};
+  });
+};
+$('#waXoa').onclick=()=>{
+  const ten=$('#waApp').value,moiTruong=$('#waMt').value,id=cur,b=el('div','nut'),co=el('button','pri','Delete'),khong=el('button','','Cancel');b.append(khong,co);
+  const dong=hopThoai('Delete environment “'+moiTruong+'” of '+ten+'?',b);khong.onclick=dong;
+  co.onclick=async()=>{dong();if(!(await api('/api/webapp?id='+id,{ten,moiTruong,url:''})).ok){toast('Could not delete');return}await waNap(id);webUrl='';$('#wu').value='';$('#kh').textContent='';waMo()};
+};
+// agent vừa ghi .webapp.json thì danh sách tự cập nhật
+setInterval(()=>{if(cur&&!document.hidden)waNap(cur)},5000);
+
+/* ---------- vòng quét ---------- */
+let lanQuet=0;
+async function quet(){
+  const lan=++lanQuet;
+  let n;try{n=await (await fetch('/api/ds')).json()}catch{return}
+  if(lan!==lanQuet)return;
+  ds=n;
+  for(const x of n)for(const a of x.alerts||[])if(!sessionStorage['seen'+a.id]){sessionStorage['seen'+a.id]=1;bao(status(x)[1]+' · '+tenBao(x,n),gon(a.text,a.kind==='permission'),x.id,true)}
+  if(prev)for(const x of n){const o=prev[x.id];if(!o)continue;
+    const bd=o.state=='lam'||o.state=='cho';
+    if(x.state=='xong'&&x.bao?.ts!==o.bao?.ts)bao(tenBao(x,n)+' done',x.bao?gon((x.bao.t||'').replace(/\[\[TIEN-DO\]\].*|\*\*/g,'').trim()):'',x.id);
+    else if(bd&&x.state=='loi'&&!x.alerts?.length)bao(tenBao(x,n)+' stop','Error, or you stopped it',x.id);
+    else if(!choSep(o)&&choSep(x)&&!x.alerts?.some(a=>a.req))bao(tenBao(x,n)+' waiting for your approval','',x.id,true);}
+  prev=Object.create(null);for(const x of n)prev[x.id]=x;
+  ds=n;
+  if(cur&&P()&&P().state=='xong'&&document.hasFocus()){seen[cur]=Date.now();localStorage.seen=JSON.stringify(seen)}
+  veBar();veTrangThai();
+  if(cur&&!P()){cur='';$('#trong').hidden=false;$('#mh').hidden=true;$('#cot').hidden=true}
+}
+async function quetPw(){try{pw=await (await fetch('/api/phien')).json();vePw()}catch{}}
+</script>
+<script src="/theme.js"></script>
+<script>
+apTuy();timLai();
+(async()=>{
+  await quet();await quetPw();
+  if(!cur||!P()){const x=ds.filter(x=>!x.luuTru).sort((a,b)=>b.last-a.last)[0];if(x)chonDA(x.id)}else chonDA(cur);
+  setInterval(quet,2000);
+  setInterval(()=>{if(!document.hidden)quetPw()},8000);
+})();
+</script>
+<script src="/lap-du-an.js"></script>
+<script src="/thu-muc-ui.js"></script>
+<script src="/license-ui.js"></script>
+</html>
